@@ -1,0 +1,52 @@
+# Isolated MITCAD test-driver input. Run on a disposable, empty design.
+# The driver plays the learner here. The agent playbook never sends these inputs.
+expect-ever 'Browser arrow Root/Origin at' 30
+wait-idle
+mark
+guide-step '{"id":"new-sketch","text":"Select Create Sketch.","target":{"command":"sketch.create"},"done":{"mode":"pick_plane"},"hold":true}'
+command sketch.create
+expect-log '^Guide: step new-sketch done:' 15
+wait-log '^Datum xy at '
+wait-idle
+mark
+guide-step '{"id":"xy","text":"Select the XY plane.","target":{"plane":"XY"},"done":{"plane":"XY"},"hold":true}'
+click-logged '^Datum xz at '
+expect-log '^Guide: step xy plane xz, not its XY' 15
+expect-no-log '^Sketch started on'
+click-logged '^Datum xy at '
+expect-log '^Guide: step xy done: a sketch on XY' 15
+wait-log '^Sketch view '
+wait-idle
+mark
+guide-step '{"id":"circle-tool","text":"Select Center Circle.","target":{"command":"sketch.circle"},"done":{"command":"sketch.circle"},"hold":true}'
+command sketch.circle
+expect-log '^Guide: step circle-tool done:' 15
+wait-idle
+mark
+guide-step '{"id":"center","text":"Select the origin.","target":{"view":true},"done":{"point":"origin"},"hold":true}'
+sketch-click 10 5
+expect-log '^Guide: step center point at .*not its origin' 15
+sketch-click 0 0
+expect-log '^Guide: step center done: a point at origin' 15
+mark
+guide-step '{"id":"rim","text":"Choose a point on the horizontal axis away from the origin.","target":{"view":true},"done":{"point":"x_axis"},"hold":true}'
+sketch-click 10 0
+expect-log '^Guide: step rim done: a point at x_axis' 15
+expect-log '^Added circle' 15
+wait-idle
+mark
+sketch-click 15 15
+sketch-click 20 15
+expect-no-log '^Added circle'
+key Escape
+wait-idle
+mark
+guide-step '{"id":"finish","text":"Select Finish Sketch.","target":{"command":"sketch.finish"},"done":{"mode":"idle"},"hold":true}'
+command sketch.finish
+expect-log '^Guide: step finish done:' 15
+expect-log '^Guide: holding input after step finish' 15
+wait-idle
+capture-sketch F1 'SCRATCH_SKETCH'
+command help.leave_tutorial
+expect-log '^Guide: hold after step finish released' 15
+expect-never '^(TestDriver: FAIL|OCCT view event failed)'

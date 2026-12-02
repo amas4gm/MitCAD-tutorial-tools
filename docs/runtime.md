@@ -1,0 +1,72 @@
+# Author an embedded tutorial
+
+Use MITCAD **0.78.0 or later** for courses built with this runtime. Edit the course's `course.js` and keep its HTML entry point and local `runtime/` assets together. The starter runs offline and requires no narration, build framework or custom UI. See the [starter course](../starter/course.js), [page entry point](../starter/index.html) and [versioned MITCAD tutorial API](https://github.com/mitcad/Mitcad/blob/v0.78.0/docs/tutorials.md).
+
+## Author one action
+
+Set `window.TutorialCourse` to an object with `title` and an ordered, nonempty `steps` array. Give every step a unique `id`, a `chapter`, a `title`, plain-language `text` and a native `target`. A reading screen omits `review`. It holds the current design and shows an OK button. An action screen adds a `review` explaining what the learner just accomplished.
+
+```js
+window.TutorialCourse = {
+  title: "Inspect a part",
+  intro: {lead: "Find the viewport and frame the whole part."},
+  finish: {title: "The whole part is in view", text: "Use Fit to return to this view."},
+  steps: [
+    {
+      id: "viewport", chapter: "Navigate", title: "Find the viewport",
+      text: "The viewport is the large area where you see the part.",
+      target: {view:true}, button: "OK"
+    },
+    {
+      id: "fit", chapter: "Navigate", title: "Frame the part",
+      text: "Choose the highlighted Fit command.",
+      target: {command:"view.fit"}, done: {command:"view.fit"},
+      review: "Fit brings the entire part into view.",
+      reviewPause: {duration:3000, navigation:true}
+    }
+  ]
+};
+```
+
+| Step field | Learner experience |
+| --- | --- |
+| `target`, `done` | MITCAD highlights the semantic target and reports the completion condition. Use the host's exact command, input, workspace or geometry identifiers. Without `done`, the learner acknowledges an observation with `button`. |
+| `place` | Defaults to `"left"`. Use `"right"` when the learner needs the Browser. Intro and completion reviews use `"centre"`. |
+| `allow`, `navigation` | Extra allowed native command IDs and the native camera permission for the action. Every guide requests a hold when completed. |
+| `reviewPause` | Optional `{duration:3000, navigation:false}` keeps the result visible for three foreground seconds, with the camera locked. Set `navigation:true` to allow inspection. This setting applies from the start of the guide through its hold. Omit the object for an immediate review. |
+| `confirmBefore`, `verifyText` | In a step with `done`, the learner first locates the control and presses the named button. The runtime then arms the native condition and optionally displays the verification instruction. Useful for a tab which may already be active. |
+| `confirmAfter` | After the native condition fires, ask the learner to acknowledge the recognized value with this button label. |
+| `command`, `keys`, `navigate` | A command or `target.command` looks up the active shortcut. `keys:["Esc"]` teaches a literal tool input. A navigation action such as `"orbit"` reads live bindings for the device the learner identified at startup. An unbound gesture has a visible Skip button. |
+| `hintKind` | `"keys"` favors a key demonstration for a bound command. `"observe"` suppresses a click demonstration on an observation step. |
+| `test` | Calls the course's validator with the named test before granting completion. `pollTest:true` also watches for a value becoming valid while the step is active. |
+| `confirmIfActive`, `alreadyValidText` | `{label,target}` offers an acknowledgement if the required mode or panel is already active. `alreadyValidText` replaces the action prompt when the named model check already passes. |
+| `watchBrowser`, `timelineObservation` | With a named Browser target, `watchBrowser:true` explains how to reveal a hidden body row. For a read-only timeline exercise in idle mode, `timelineObservation:true` puts the hold on the viewport so the callout leaves feature icons visible. |
+| `workspaceFallback` | Instruction to display for manual workspace identification when the native selector target is unavailable. |
+
+Use `shortTitle` for the narrow header. The optional `intro` fields are `title`, `lead`, `sections:[{heading,text}]`, `image:{src,alt,width,height}`, `narration` (transcript) and `resumeNote`. The optional `finish` fields are `title`, `text` and `note`.
+
+## State, recovery and geometry
+
+Course hooks receive an `api` with `cad` (the page bridge), `query(request)` (retries a busy recompute), `check(test)`, `pause(ms)`, `steps` and `indexOf(id)`. The validator itself receives only `{cad,query,pause}`.
+
+| Optional course hook | Return value or purpose |
+| --- | --- |
+| `check(test,{cad,query,pause})` | Return an empty string for a verified model or a short correction the learner can act on. May be asynchronous. |
+| `prepareStep(step,api)` | Return the action step, optionally with a resolved target or an alternative confirmation. For example, query the body name before highlighting a Browser row. Reading screens do not call this hook. |
+| `resume(state,api)` | Return a zero-based step index after checking the saved model. The default resumes the saved step if the step count matches. |
+| `restart.prompt(index,api)` and `restart.open(index,api)` | Supply the restart confirmation text, then reopen and verify a practice copy. Return the zero-based index from `open`. The restart control appears only when this hook is provided. |
+| `panelRecovery` | Use `TutorialRecovery.panels(groups)` to detect a closed modeling panel. Its `inspectPanel` and `watchPanel` methods distinguish a canceled operation, a verified early commit, and a model that needs correction. |
+
+For a panel group supply `steps` (the affected step IDs), `open` and `commit` (step IDs), `title` and `openTitle` (button wording), `command`, `sourceFeature`, `resultFeature`, `test` and `verifiedText`. Mark the commit step `commitsPanel:true` so its own validator can certify a normal commit. `TutorialRecovery.openCheckpoint(file,verify,api)` opens a packaged design and waits for its actual copy to become active before accepting a truthy verification.
+
+For a sketch tool that keeps drawing after placing geometry, `exitSketchTool:true` retains the previous native hold through the Esc instruction. A subsequent `guardPick` step can use a deliberate native point guard and a real change in selection to verify `done.pick`. Choose the guard for the specific model and test it in MITCAD. `undoOnFailure:{id,returnTo,instruction}` guides a single Undo for a failed model check. `undoUnexpected` adds a learner-facing `hint` and `detect(api)` which returns a correction when a premature edit occurred.
+
+## Hints, placement and audio
+
+`window.LessonHints.prepare(cad,step,device)` returns a promise for `{instruction,keys,demo}` and sets `unavailable:true` for an unbound gesture. Device values are `"mouse"` and `"trackpad"`. Each call resolves the host's current shortcuts or navigation preferences. The runtime sends `demo` to `cad.demonstrate` after a mismatch or eight seconds of inactivity when a meaningful demonstration exists. Reduced-motion settings produce a still frame.
+
+A viewport target identifies the whole drawing area. It cannot anchor a hint to an arbitrary point on a particular face. Browser rows must be visible to have a highlight rectangle. A panel field highlights that field, even when the task's commit button is elsewhere. Give a textual landmark or verify a model query for these cases. The runtime suppresses click animation for whole-viewport and plane targets, timeline observation, and field-targeted command commits.
+
+The page loads optional local narration banks before `runtime/shell.js` and `runtime/lesson.js`. `window.lessonRecordings` maps clip paths to base64 Ogg data. The shared controls play available clips, replay the current instruction or review, and honor mute. For diagnostics, `window.TutorialRuntime.state()` returns a snapshot containing `phase`, zero-based `index` and current audio `clip`. See [local narration](audio.md).
+
+Run `node --test tests/runtime.test.mjs` from the toolkit root for the portable bridge tests. Also play the course inside MITCAD to verify its actual toolbar, geometry picks, command panels and learner-visible results.

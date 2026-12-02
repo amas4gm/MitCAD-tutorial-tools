@@ -1,0 +1,4 @@
+interface:
+  display_name: "MITCAD Tutorial Author"
+  short_description: "Create guided MITCAD courses and teach live CAD lessons"
+  default_prompt: "Use $author-mitcad-tutorials to teach a beginner in MITCAD, with one observable learner action per step."

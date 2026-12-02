@@ -1,0 +1,29 @@
+# Live guide API follow-ups
+
+MITCAD 0.79 already supports a text-only adaptive lesson. A native agent can take questions in **View › Chat**, show the next guide, read the model and change its teaching plan. An external agent can use its originating conversation. These drafts cover two optional improvements for an external agent teaching inside the design window. They are ready to paste if those improvements are wanted.
+
+## Let an external live MCP guide ask and receive one learner question in the design window
+
+We use `ui_guide` to show a learner one CAD action at a time. Sometimes the next action depends on a learner's answer, such as whether they want a flat airplane sketch or a solid. Sometimes the learner wants to ask what the highlighted control does.
+
+View › Chat already handles this for a conversation started with that panel's own agent. An assistant connected through Help › Connect AI Assistant can start the same guide, but currently has to ask the learner to switch back to the external conversation.
+
+Please let the external guide owner present a short text question with optional choices and accept a typed reply in the design window. Return the response only to the originating session, tied to the document and guide step generation. Let the learner ask a follow-up or dismiss the question. Leave, guide replacement and document closure should cancel outstanding prompts. Answering a question should preserve the current step or hold until the guide owner explicitly advances it.
+
+Acceptance example: From an external agent, show the question “Do you want an outline or a solid?” while a guide holds. The learner answers “a solid” in MITCAD. The originating agent receives that answer for the correct document and step, then starts its Extrude instruction. Another assistant connected to the same app does not receive the text.
+
+Related existing interfaces: [native chat](https://github.com/mitcad/Mitcad/blob/v0.79.0/docs/ai-chat.md#messages), [MCP guided tutorials](https://github.com/mitcad/Mitcad/blob/v0.79.0/docs/mcp.md#guided-tutorials).
+
+## Expose current shortcut and per-device navigation bindings to live MCP guides
+
+Embedded lessons can already call `mitcad.shortcut(command)` and `mitcad.navigation()`. The latter reports separate mouse and trackpad bindings, including gestures, modifiers and actions left unbound. We want a native text-only lesson driven through `ui_guide` to give the same instruction after the learner tells us which device they have.
+
+Please expose read-only live MCP access to these existing resolved values. Include the platform, key sequence, modifiers and gesture details already available to tutorial pages. Return fresh values after a settings change and preserve empty mappings. A learner using a touchpad should then receive the swipe, pinch or other binding they can actually use.
+
+Acceptance example: Change an orbit gesture in Preferences, tell the external tutor the learner has a touchpad, and ask it how to orbit. It can read the updated trackpad binding and explain the exact gesture in text. The existing `done.navigate` step independently verifies that the learner orbited.
+
+The original shortcut issue was closed as shipped for **tutorial pages** in 0.74.0. The requested addition is the read-only **live MCP** surface. [Original issue and maintainer reply](https://github.com/mitcad/Mitcad/issues/627#issuecomment-7190798122) · [Existing page bindings](https://github.com/mitcad/Mitcad/blob/v0.79.0/docs/tutorials.md#the-users-keys-and-gestures)
+
+### Related work checked on 2 December 2026
+
+The public tracker search covered tutorial, guide, chat, learner questions, MCP gestures and elicitation, including closed issues. The results contained the existing page-binding work and the guide engine. No matching external-guide question or live-binding issue surfaced. The tool-exit and exact-entity selection requests already have issues. [Initial tutorial request](https://github.com/mitcad/Mitcad/issues/404) · [Active tool](https://github.com/mitcad/Mitcad/issues/940) · [Specific entity](https://github.com/mitcad/Mitcad/issues/941)

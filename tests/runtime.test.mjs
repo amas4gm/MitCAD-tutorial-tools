@@ -1,0 +1,192 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { test } from "node:test";
+import { setImmediate as flush } from "node:timers/promises";
+import { createContext, runInContext } from "node:vm";
+
+const source = path => readFileSync(new URL("../" + path, import.meta.url), "utf8");
+
+// Exercise the shipped scripts in the order a deferred tutorial page loads
+// them. The fixture provides only the DOM and native bridge calls they use.
+function startPage(configure = () => {}) {
+  const elements = new Map(), timers = new Map(), guides = [], progress = [], places = [], demos = [];
+  let clock = 0, timerId = 0, listener;
+  const element = () => ({
+    hidden:false, children:[], textContent:"",
+    after() {}, focus() {}, pause() {},
+    querySelector() { return this.eyebrow ??= element(); },
+    replaceChildren(...children) { this.children = children; }
+  });
+  const get = id => {
+    assert.ok(elements.has(id), "missing control " + id);
+    return elements.get(id);
+  };
+  const document = {
+    hidden:false, getElementById:get, createElement:element,
+    body:{ insertAdjacentHTML(_position,markup) {
+      for (const tag of markup.matchAll(/<[^<>]*\bid="([^"]+)"[^<>]*>/g)) {
+        elements.set(tag[1], {...element(), hidden:/\bhidden\b/.test(tag[0]),checked:/\bchecked\b/.test(tag[0])});
+      }
+    }}
+  };
+  const state = {mode:"idle",guide:{}};
+  const cad = {
+    async state() { return state; },
+    on(event,handler) { assert.equal(event,"*"); listener = handler; },
+    async place(name) { places.push(name); },
+    async setProgress(value) { progress.push(value); },
+    async endStep() { state.guide = {}; },
+    async demonstrate(demo) { demos.push(demo); },
+    async shortcut(command) { return {command,platform:"windows",shortcuts:[]}; },
+    async startStep(step) {
+      guides.push(step);
+      state.guide = {active:true,step};
+      if (step.done?.mode === state.mode) complete(step.id);
+    }
+  };
+  function complete(id) {
+    if (state.guide.step?.id === id) {
+      state.guide.active = false;
+      state.guide.holding = state.guide.step.hold;
+    }
+    listener({event:"step_done",step:id});
+  }
+  const page = createContext({
+    document, mitcad:cad, performance:{now:() => clock}, console:{log() {}}, TextEncoder,btoa,
+    matchMedia:() => ({matches:false}),
+    setTimeout(callback,delay) { timers.set(++timerId,{callback,at:clock+delay}); return timerId; },
+    clearTimeout(id) { timers.delete(id); }
+  });
+  page.window = page;
+  const html = source("starter/index.html");
+  for (const match of html.matchAll(/<script defer src="([^"]+)"/g)) {
+    const file = match[1] === "course.js" ? "starter/course.js" : match[1];
+    runInContext(source(file),page,{filename:file});
+    if (file === "starter/course.js") configure(page.TutorialCourse);
+  }
+  async function click(id) {
+    const control = get(id);
+    assert.equal(control.hidden,false,id);
+    void control.onclick();
+    await flush();
+  }
+  async function tick(ms) {
+    const end = clock + ms;
+    for (;;) {
+      const next = [...timers].sort((a,b) => a[1].at - b[1].at)[0];
+      if (!next || next[1].at > end) break;
+      clock = next[1].at;
+      timers.delete(next[0]);
+      next[1].callback();
+      await flush();
+    }
+    clock = end;
+  }
+  return {page,cad,get,click,tick,complete,document,progress,places,guides,demos,state,
+    phase:() => page.TutorialRuntime.state().phase, notify:event => listener(event)};
+}
+
+test("the text-only starter holds its reading screen and completes on native Fit", async () => {
+  const f = startPage();
+  await f.click("start-trackpad");
+  assert.equal(f.phase(),"reading");
+  assert.equal(f.get("confirm").textContent,"OK");
+  assert.equal(f.state.guide.holding,true);
+  assert.equal(f.guides.at(-1).navigation,false);
+  assert.equal(f.get("playback").hidden,true);
+  await f.click("confirm");
+  assert.equal(f.phase(),"task");
+  assert.equal(f.guides.at(-1).target.command,"view.fit");
+  f.complete("viewport"); // Delayed event from the previous screen.
+  await flush();
+  assert.equal(f.phase(),"task");
+  await f.tick(8000);
+  assert.equal(f.demos.length,1);
+  f.complete("fit"); await flush();
+  assert.equal(f.phase(),"observing");
+  assert.equal(f.state.guide.holding,true);
+  assert.equal(f.guides.at(-1).navigation,true);
+  assert.equal(f.get("review-countdown").hidden,false);
+  f.document.hidden = true;
+  await f.tick(3000);
+  f.document.hidden = false;
+  await f.tick(2999);
+  assert.equal(f.phase(),"observing");
+  await f.tick(1);
+  assert.equal(f.phase(),"review");
+  assert.equal(f.get("review-countdown").hidden,true);
+  assert.equal(f.places.at(-1),"centre");
+  await f.click("next");
+  assert.equal(f.phase(),"complete");
+  assert.equal(f.progress.at(-1).done,true);
+  assert.equal(f.get("playback").hidden,true);
+});
+
+test("an author can lock the camera during inspection or omit the pause", async () => {
+  for (const timed of [true,false]) {
+    const f = startPage(course => {
+      const fit = course.steps[1];
+      fit.place = "right";
+      if (timed) fit.reviewPause.navigation = false;
+      else delete fit.reviewPause;
+    });
+    await f.click("start-mouse"); await f.click("confirm");
+    assert.equal(f.places.at(-1),"right");
+    f.complete("fit"); await flush();
+    if (timed) {
+      assert.equal(f.guides.at(-1).navigation,false);
+      assert.equal(f.phase(),"observing");
+      await f.tick(3000);
+    }
+    assert.equal(f.phase(),"review");
+    assert.equal(f.get("review-countdown").hidden,true);
+  }
+});
+
+test("command keys and animation respond to current platform bindings", async () => {
+  const {page,cad} = startPage();
+  const step = {text:"Choose Fit.",target:{command:"view.fit"},hintKind:"keys"};
+  let key = "F";
+  const requests = [];
+  cad.shortcut = async command => {
+    requests.push(command);
+    return {platform:"macos",shortcuts:[{keys:[{key,modifiers:["ctrl"]}]}]};
+  };
+  const prepare = () => page.LessonHints.prepare(cad,step,"trackpad");
+  let result = await prepare();
+  assert.equal(result.keys.join(" + "),"Command + F");
+  assert.match(result.instruction,/Command \+ F/);
+  assert.ok(result.demo.frames.length > 1);
+  key = "<";
+  page.matchMedia = () => ({matches:true});
+  result = await prepare();
+  assert.equal(result.keys.join(" + "),"Command + <");
+  assert.equal(result.demo.frames.length,1);
+  const svg = Buffer.from(result.demo.frames[0].image.split(",")[1],"base64").toString();
+  assert.match(svg,/Command \+ &lt;/);
+  assert.deepEqual(requests,["view.fit","view.fit"]);
+});
+
+test("gesture hints follow the selected device and an unbound gesture can be skipped", async () => {
+  const f = startPage(course => {
+    Object.assign(course.steps[1],{id:"zoom",text:"Zoom the view.",target:{view:true},done:{navigate:"zoom"},navigate:"zoom"});
+  });
+  let pinch = true;
+  f.cad.navigation = async () => ({platform:"windows",
+    mouse:{zoom:[{device:"mouse",input:"wheel",modifiers:[]}]},
+    trackpad:{zoom:pinch ? [{device:"trackpad",input:"pinch",fingers:2,modifiers:["shift"]}] : []}});
+  const step = f.page.TutorialCourse.steps[1];
+  const pad = await f.page.LessonHints.prepare(f.cad,step,"trackpad");
+  const mouse = await f.page.LessonHints.prepare(f.cad,step,"mouse");
+  assert.match(pad.instruction,/Shift.*pinch/);
+  assert.doesNotMatch(pad.instruction,/mouse/);
+  assert.match(mouse.instruction,/wheel/);
+  assert.notEqual(mouse.demo.frames[0].image,pad.demo.frames[0].image);
+  pinch = false;
+  await f.click("start-trackpad"); await f.click("confirm");
+  assert.equal(f.guides.at(-1).done,undefined);
+  assert.match(f.get("confirm").textContent,/Skip/);
+  await f.click("confirm");
+  assert.equal(f.phase(),"review");
+  assert.match(f.get("review-text").textContent,/skipped/);
+});
