@@ -53,6 +53,52 @@ The optional `-ReviewedCommit` pin detects a different HEAD between manual revie
 
 The native test allowance and profile paths apply to the preview process. No source is added to the normal installation. Keep the session while using the preview. After closing its window, you can remove the individual session folder shown in the output.
 
+### Windows Command Prompt alternative
+
+This route uses Git for Windows, Notepad and MITCAD. Open a fresh **Command Prompt** (`cmd.exe`) in the toolkit folder. The commands below use interactive Command Prompt syntax. Set `COURSE` to the reviewed local repository. Create a fresh session and freeze the committed source:
+
+```bat
+set "COURSE=C:\courses\my-course"
+set "RUN=%TEMP%\mct-%RANDOM%-%RANDOM%"
+mkdir "%RUN%"
+git -C "%COURSE%" rev-parse HEAD
+git clone --bare --no-local "%COURSE%" "%RUN%\source.git"
+git -C "%RUN%\source.git" rev-parse HEAD
+git -C "%RUN%\source.git" ls-tree -d --name-only HEAD:tutorials
+copy "bin\windows-preview.mitcad-ui" "%RUN%\preview.mitcad-ui"
+echo file:///%RUN:\=/%/source.git
+notepad "%RUN%\preview.mitcad-ui"
+```
+
+Continue when both commit hashes match your reviewed revision. If `mkdir` reports an existing folder, choose a fresh `RUN` before cloning. In Notepad replace `file:///C:/example/source.git` with the printed local file URI. Encode spaces as `%20`. For paths containing other special characters, the toolkit's Node runtime can print the encoded URI with `node -p "require('node:url').pathToFileURL(process.argv[1]).href" "%RUN%\source.git"`. Replace all three occurrences of `meet-mitcad` with your tutorial folder ID if it differs. Save the file under its original `.mitcad-ui` name. [Editable driver template](../bin/windows-preview.mitcad-ui)
+
+Use the component selected by this installation. Set `MITCAD_APP` to your installed executable if its location differs. Read `current.json` and enter its `version` value at the prompt:
+
+```bat
+set "MITCAD_APP=%LOCALAPPDATA%\Programs\Mitcad\bin\mitcad.exe"
+set "BROWSER_ROOT=%LOCALAPPDATA%\Mitcad\Mitcad\browser"
+type "%BROWSER_ROOT%\current.json"
+set /p "COMPONENT_VERSION=Installed component version: "
+set "MITCAD_BROWSER_COMPONENT_DIR=%BROWSER_ROOT%\%COMPONENT_VERSION%"
+type "%MITCAD_BROWSER_COMPONENT_DIR%\component.json"
+```
+
+The manifest should show the same version and a Windows platform. If the component is missing, open an official MITCAD tutorial to install it first. Put the preview's settings, projects, autosaves, caches and browser data in this session. The final command opens the course in a new visible MITCAD window and waits for you to close it:
+
+```bat
+for %A in (SETTINGS AUTOSAVE PROJECTS THUMBNAIL CRASH LIBRARIES TUTORIALS TUTORIALS_WORK WEB_PROFILE WEB_DOWNLOADS DEBUG_LOG BROWSER_COMPONENTS PRINT_LIBRARY MCP_DISCOVERY CHAT TEXTURES) do set "MITCAD_%A_DIR=%RUN%\%A"
+set "MITCAD_TEST_INPUT=%RUN%\preview.mitcad-ui"
+set "MITCAD_TEST_UNSANDBOXED_TUTORIALS=1"
+set "MITCAD_START_PAGE=0"
+set "MITCAD_NO_UPDATE_CHECK=1"
+set "MITCAD_RESULT_STORE=off"
+set "MITCAD_LANGUAGE=en"
+set "QT_FORCE_STDERR_LOGGING=1"
+start "" /wait /d "%RUN%" "%MITCAD_APP%" --ui=qt --no-mcp --no-recovery 2>"%RUN%\mitcad.log"
+```
+
+After closing the preview, run `findstr /c:"(bridge: yes)" /c:"TestDriver: FAIL" "%RUN%\mitcad.log"` to check the launch. Close this Command Prompt to discard its environment settings.
+
 ### Run the prepared driver manually
 
 For native debugging, `-PrepareOnly` exposes the exact driver and environment for its frozen source. Inspect both before starting. To launch that specific session manually, run this in the same PowerShell session where you set `$prepared`. The child inherits the listed variables. The `finally` block immediately restores your shell environment.

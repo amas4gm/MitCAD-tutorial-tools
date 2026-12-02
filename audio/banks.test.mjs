@@ -82,6 +82,37 @@ test("failed validation keeps earlier banks intact", (t) => {
   assert.deepEqual(snapshot(), old);
 });
 
+test("manual packing connects a marked entry page and preserves explicit or custom pages", (t) => {
+  const f = setup(t, ["welcome.ogg"]);
+  const project = f.read(),
+    src = join(f.root, "editable");
+  f.write("editable/welcome.ogg", header());
+  const page = join(project.lesson, "index.html");
+  const shell = '<script defer src="runtime/shell.js"></script>';
+  const begin = "<!-- tutorial-audio-banks:begin -->";
+  const end = "<!-- tutorial-audio-banks:end -->";
+  const empty = [begin, end, shell].join("\r\n");
+  const bank = (i) => '<script defer src="audio/voices-' + i + '.js"></script>';
+  writeFileSync(page, empty);
+  pack(project, src);
+  const expected = [begin, ...Array.from({ length: 8 }, (_, i) => bank(i)), end, shell].join(
+    "\r\n",
+  );
+  assert.equal(readFileSync(page, "utf8"), expected);
+  for (const html of [
+    expected,
+    [bank(2), bank(0), shell].join("\r\n"),
+    "<html>Custom course</html>",
+  ]) {
+    writeFileSync(page, html);
+    pack(project, src);
+    assert.equal(readFileSync(page, "utf8"), html);
+  }
+  writeFileSync(page, begin + "\n" + shell);
+  assert.throws(() => pack(project, src), /one pair/);
+  assert.equal(readFileSync(page, "utf8"), begin + "\n" + shell);
+});
+
 test("manual edits replace stale speech-engine provenance with current supplied-clip hashes", (t) => {
   const f = setup(t, ["welcome.ogg"]),
     project = f.read(),

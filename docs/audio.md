@@ -53,6 +53,18 @@ node ../MitCAD-tutorial-tools/audio/render.mjs --course . --cache ../voice-cache
 
 The render directory contains checksummed WAV chunks, encoded clips and `release-manifest.json`. Packing writes the same manifest alongside the course's narration script and generates eight `voices-*.js` banks in `tutorials/<id>/audio`. Each clip records its text, source, duration, SHA-256 and render key. The manifest also records the model and voice fingerprints, npm package version, tokenizer assets, FFmpeg version, script checksum and encoder settings. A clean repeat on the tested desktop produced byte-identical Ogg audio. Match tool versions and compare hashes when reproducing a release on another machine.
 
+The starter page begins with an empty audio block, so a text-only lesson opens without requesting recordings. Both `render.mjs --pack` and `banks.mjs pack` fill this block with eight deferred script tags. The banks load before the shell builds the introduction and replay controls. Commit the updated entry page with the banks and manifest.
+
+To give an existing custom entry page the same behavior, place these two comments on separate lines immediately before the deferred `runtime/shell.js` tag. Keep hand-authored content outside the block.
+
+```html
+<!-- tutorial-audio-banks:begin -->
+<!-- tutorial-audio-banks:end -->
+<script defer src="runtime/shell.js"></script>
+```
+
+For a page that manages its own scripts, include one local `<script defer src="audio/voices-0.js"></script>` tag for each bank numbered 0 through 7, before the shell. The paths are relative to the lesson's entry page. Packing preserves pages that omit the markers, including their existing script order.
+
 ## Use recordings you already have
 
 These commands use only Node.js. Pack from a directory that mirrors the paths in the script, or unpack an existing set of banks. Repacking the same script and recordings preserves its release manifest. Replacing a clip creates a manifest for the supplied recordings with updated hashes. When adding human recordings, document their contributors, source and licenses with the release.

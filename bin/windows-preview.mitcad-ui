@@ -1,0 +1,9 @@
+wait-idle
+set-setting tutorials/sources '["file:///C:/example/source.git"]'
+mark
+command help.tutorials
+expect-log '^Tutorials: listed meet-mitcad ' 60
+wait-idle
+button '^Start$' tutorialStart_meet-mitcad
+expect-log '^Tutorial page loaded: file:.*/meet-mitcad/.* \(bridge: yes\)$' 90
+stay

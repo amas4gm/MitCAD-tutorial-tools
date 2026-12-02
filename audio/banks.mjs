@@ -61,6 +61,37 @@ function assertOgg(bytes, path) {
     throw Error("Expected Ogg Vorbis audio in " + path);
 }
 
+function packedPage(project) {
+  const pageFile = checkedFile(project.lesson, project.course.start || "index.html");
+  if (!existsSync(pageFile)) return;
+  const page = readFileSync(pageFile, "utf8");
+  const begin = "<!-- tutorial-audio-banks:begin -->";
+  const end = "<!-- tutorial-audio-banks:end -->";
+  if (!page.includes(begin) && !page.includes(end)) return;
+  const from = page.indexOf(begin),
+    to = page.indexOf(end);
+  if (from < 0 || to < from || page.lastIndexOf(begin) !== from || page.lastIndexOf(end) !== to)
+    throw Error(
+      "Use one pair of tutorial-audio-banks markers before runtime/shell.js in " + pageFile,
+    );
+  const indent = page.slice(page.lastIndexOf("\n", from) + 1, from).match(/^[ \t]*/)[0];
+  const newline = page.includes("\r\n") ? "\r\n" : "\n";
+  const lines = Array.from({ length: count }, (_, i) => {
+    const src = relative(dirname(pageFile), join(project.banks, bankName(i)))
+      .split(/[/\\]/)
+      .join("/");
+    return indent + '<script defer src="' + src + '"></script>';
+  });
+  const result =
+    page.slice(0, from + begin.length) +
+    newline +
+    lines.join(newline) +
+    newline +
+    indent +
+    page.slice(to);
+  if (result !== page) return [relative(project.root, pageFile), result];
+}
+
 function writeSet(output, files, lockDir) {
   mkdirSync(lockDir, { recursive: true });
   const lock = checkedFile(lockDir, ".narration-write.lock");
@@ -140,6 +171,8 @@ export function pack(project, recordings, manifest) {
     }
   }
   if (manifest) entries.push([relative(project.root, manifestPath), manifest]);
+  const page = packedPage(project);
+  if (page) entries.push(page);
   writeSet(project.root, entries, project.banks);
 }
 
