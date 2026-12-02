@@ -40,7 +40,7 @@ The tested Windows desktop used 64-bit Node.js 24, npm, and FFmpeg with Vorbis s
 
 ## Teach live
 
-In **View → Chat**, a learner can ask “Teach me how to draw a circle in sketch mode.” The agent plans the lesson, shows one native guide, waits for the learner and adapts using the result. A question such as “Teach me how to make an airplane” should first establish the intended shape and the learner’s experience. The toolkit includes a circle and a small airplane silhouette that can become a desk token. Live lessons use text and native controls. An external agent can take follow-up questions in its own conversation. [Live tutor instructions and examples](live/README.md) · [Remaining API requests](live/upstream.md)
+In **View → Chat**, a learner can ask “Teach me how to draw a circle in sketch mode.” The tutor assigns one action it can detect and advances when MITCAD reports the result. For instance, it can watch the grounded flag on the exact base a learner is fixing in an assembly. A connected watcher keeps the lesson moving between chat messages. Learners can interrupt to ask questions. The toolkit includes a circle and a small airplane silhouette that can become a desk token. [Live tutor instructions and examples](live/README.md) · [Remaining API requests](live/upstream.md)
 
 ## Maintain the shared source
 
