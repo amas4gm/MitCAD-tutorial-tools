@@ -1,0 +1,71 @@
+[
+  {
+    "comment": "Observation of the 0.80.0 bug. A pass reproduces it. The initial cap center is checked first, then an unchanged-pointer preview places the cap origin at -0.4 mm, giving a center at 1.6 mm."
+  },
+  {
+    "expect": {
+      "center": [
+        0,
+        0,
+        5.58407960199005
+      ],
+      "occurrence": "Cap:1",
+      "tolerance": 1E-05,
+      "body": "Body3"
+    }
+  },
+  {
+    "expect": {
+      "query": {
+        "query": "joint_drag",
+        "occurrence": "Cap:1",
+        "point": [
+          1,
+          0,
+          7.58407960199005
+        ],
+        "target": [
+          1,
+          0,
+          7.58407960199005
+        ]
+      },
+      "result": {
+        "values": {
+          "F4": {
+            "tz": -3.6
+          }
+        },
+        "placements": [
+          {
+            "name": "Stem:1"
+          },
+          {
+            "name": "Cap:1",
+            "transform": [
+              [
+                -1,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                -1,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                1,
+                -0.4
+              ]
+            ]
+          }
+        ]
+      },
+      "tolerance": 1E-05
+    }
+  }
+]

@@ -1,0 +1,85 @@
+[
+  {
+    "comment": "Grab a point on the top face of Cap:1 and drag straight down 1 mm. The cap's local center is [0,0,2] mm. Check the preview, then require a successful release to keep its predicted center."
+  },
+  {
+    "expect": {
+      "query": {
+        "query": "joint_drag",
+        "occurrence": "Cap:1",
+        "point": [
+          1,
+          0,
+          7.58407960199005
+        ],
+        "target": [
+          1,
+          0,
+          6.58407960199005
+        ]
+      },
+      "result": {
+        "values": {
+          "F4": {
+            "tz": -3.3925750458193393
+          }
+        },
+        "placements": [
+          {
+            "name": "Stem:1"
+          },
+          {
+            "name": "Cap:1",
+            "transform": [
+              [
+                -1,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                -1,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                1,
+                -0.6074249541806616
+              ]
+            ]
+          }
+        ]
+      },
+      "tolerance": 1E-05
+    }
+  },
+  {
+    "cmd": "drag_occurrence",
+    "occurrence": "Cap:1",
+    "point": [
+      1,
+      0,
+      7.58407960199005
+    ],
+    "target": [
+      1,
+      0,
+      6.58407960199005
+    ]
+  },
+  {
+    "expect": {
+      "occurrence": "Cap:1",
+      "body": "Body3",
+      "center": [
+        0,
+        0,
+        1.3925750458193384
+      ],
+      "tolerance": 1E-05
+    }
+  }
+]

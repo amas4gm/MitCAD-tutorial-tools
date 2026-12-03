@@ -1,0 +1,256 @@
+{
+  "format": "mitcad",
+  "version": 2,
+  "units": {
+    "length": "mm",
+    "angle": "deg"
+  },
+  "parameters": [
+    {
+      "name": "d1",
+      "expression": "8 mm",
+      "unit": "mm",
+      "value": 8.0,
+      "comment": "Cylinder1 diameter",
+      "owner": "F1"
+    },
+    {
+      "name": "d2",
+      "expression": "4 mm",
+      "unit": "mm",
+      "value": 4.0,
+      "comment": "Cylinder1 height",
+      "owner": "F1"
+    },
+    {
+      "name": "d3",
+      "expression": "7 mm",
+      "unit": "mm",
+      "value": 7.0,
+      "comment": "Cylinder2 diameter",
+      "owner": "F2"
+    },
+    {
+      "name": "d4",
+      "expression": "4 mm",
+      "unit": "mm",
+      "value": 4.0,
+      "comment": "Cylinder2 height",
+      "owner": "F2"
+    },
+    {
+      "name": "d5",
+      "expression": "6 mm",
+      "unit": "mm",
+      "value": 6.0,
+      "comment": "Cylinder3 diameter",
+      "owner": "F3"
+    },
+    {
+      "name": "d6",
+      "expression": "4 mm",
+      "unit": "mm",
+      "value": 4.0,
+      "comment": "Cylinder3 height",
+      "owner": "F3"
+    },
+    {
+      "name": "d7",
+      "expression": "-3.6 mm",
+      "unit": "mm",
+      "value": -3.6,
+      "comment": "Joint1 min",
+      "owner": "F4"
+    },
+    {
+      "name": "d8",
+      "expression": "0 mm",
+      "unit": "mm",
+      "value": 0.0,
+      "comment": "Joint1 max",
+      "owner": "F4"
+    }
+  ],
+  "components": [
+    {
+      "uid": "C1",
+      "name": "Base"
+    },
+    {
+      "uid": "C2",
+      "name": "Stem"
+    },
+    {
+      "uid": "C3",
+      "name": "Cap"
+    }
+  ],
+  "occurrences": [
+    {
+      "uid": "O1",
+      "component": "C1",
+      "parent": "C0",
+      "number": 1,
+      "grounded": true
+    },
+    {
+      "uid": "O2",
+      "component": "C2",
+      "parent": "C0",
+      "number": 1
+    },
+    {
+      "uid": "O3",
+      "component": "C3",
+      "parent": "C0",
+      "number": 1
+    }
+  ],
+  "features": [
+    {
+      "uid": "F1",
+      "name": "Cylinder1",
+      "component": "C1",
+      "type": "cylinder",
+      "plane": "xy",
+      "center": [
+        0.0,
+        0.0
+      ],
+      "diameter": "d1",
+      "height": "d2",
+      "operation": "new_body"
+    },
+    {
+      "uid": "F2",
+      "name": "Cylinder2",
+      "component": "C2",
+      "type": "cylinder",
+      "plane": "xy",
+      "center": [
+        0.0,
+        0.0
+      ],
+      "diameter": "d3",
+      "height": "d4",
+      "operation": "new_body"
+    },
+    {
+      "uid": "F3",
+      "name": "Cylinder3",
+      "component": "C3",
+      "type": "cylinder",
+      "plane": "xy",
+      "center": [
+        0.0,
+        0.0
+      ],
+      "diameter": "d5",
+      "height": "d6",
+      "operation": "new_body"
+    },
+    {
+      "uid": "F4",
+      "name": "Joint1",
+      "type": "joint",
+      "kind": "slider",
+      "a": {
+        "occurrence": "O1",
+        "geometry": {
+          "body": "F1.b0",
+          "face": "F1:top"
+        }
+      },
+      "b": {
+        "occurrence": "O2",
+        "geometry": {
+          "body": "F2.b0",
+          "face": "F2:bottom"
+        }
+      },
+      "limits": {
+        "tz": {
+          "min": "d7",
+          "max": "d8"
+        }
+      },
+      "start": {
+        "tz": 0.0
+      }
+    },
+    {
+      "uid": "F5",
+      "name": "Constraint1",
+      "type": "constraint_set",
+      "rows": [
+        {
+          "type": "align",
+          "a": {
+            "occurrence": "O2",
+            "geometry": "xz"
+          },
+          "b": {
+            "occurrence": "O3",
+            "geometry": "xz"
+          }
+        }
+      ]
+    },
+    {
+      "uid": "F6",
+      "name": "Constraint2",
+      "type": "constraint_set",
+      "rows": [
+        {
+          "type": "align",
+          "a": {
+            "occurrence": "O2",
+            "geometry": "yz"
+          },
+          "b": {
+            "occurrence": "O3",
+            "geometry": "yz"
+          }
+        }
+      ]
+    },
+    {
+      "uid": "F7",
+      "name": "Constraint3",
+      "type": "constraint_set",
+      "rows": [
+        {
+          "type": "align",
+          "a": {
+            "occurrence": "O2",
+            "geometry": {
+              "body": "F2.b0",
+              "face": "F2:top"
+            }
+          },
+          "b": {
+            "occurrence": "O3",
+            "geometry": {
+              "body": "F3.b0",
+              "face": "F3:top"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "bodies": [
+    {
+      "uid": "F1.b0",
+      "name": "Body1"
+    },
+    {
+      "uid": "F2.b0",
+      "name": "Body2"
+    },
+    {
+      "uid": "F3.b0",
+      "name": "Body3"
+    }
+  ]
+}
