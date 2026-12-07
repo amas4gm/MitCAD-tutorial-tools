@@ -143,7 +143,7 @@ test("Show the input plays the step's demonstration on demand and hides without 
   assert.equal(f.get("show-input").hidden,true,"no demonstration after the step completes");
 });
 
-test("a tool-exit step offers Show the input for its Esc key", async () => {
+test("a tool-exit step completes however the tool ends and offers Show the input for Esc", async () => {
   const f = startPage(course => {
     Object.assign(course.steps[1],{id:"end-tool",text:"Press Esc once.",target:{view:true},done:null,
       keys:["Esc"],exitSketchTool:true,button:"Tool ended"});
@@ -151,11 +151,15 @@ test("a tool-exit step offers Show the input for its Esc key", async () => {
   f.state.mode = "sketch";
   await f.click("start-mouse"); await f.click("confirm");
   assert.equal(f.phase(),"task");
-  assert.equal(f.get("confirm").textContent,"Tool ended");
+  // MITCAD's own state completes it: Esc, a right-click, or no tool already.
+  assert.deepEqual({...f.guides.at(-1).done},{tool_entered:"selection"});
+  assert.equal(f.get("confirm").hidden,true,"no button to press: the tool's state completes the step");
   assert.equal(f.get("show-input").hidden,false);
   await f.click("show-input");
   assert.equal(f.demos.length,1);
   assert.equal(f.demos[0].frames.length > 0,true);
+  f.complete("end-tool"); await flush(); await flush();
+  assert.notEqual(f.phase(),"task");
 });
 
 test("the learner can switch between mouse and touchpad at any point", async () => {

@@ -26,12 +26,13 @@ Agents: go through this list yourself before you hand a tutorial over, and put t
 
 ## Hints and input
 
+- [ ] Each "put down the tool" step completes with Esc and also with a right-click. Every step completes however MITCAD lets you reach its result.
 - [ ] Pressing Esc in the middle of drawing a shape leads back to a step whose instruction is true again.
 - [ ] No step asks the learner to type into a drawing tool's floating value box. Exact sizes come from Sketch Dimension.
 
 - [ ] Steps where you click, press a key or use a gesture show a **Show the input** button, and pressing it demonstrates the right input for your device.
 - [ ] The keys and gestures shown match your MITCAD settings and your device.
-- [ ] The mouse and touchpad icons in the header are recognizable (a mouse; a touchpad with its two buttons along the bottom), switching works on any screen, and an action step's instruction and demonstration change with it.
+- [ ] The mouse and touchpad icons in the header are recognizable (a mouse; a touchpad with its two buttons along the bottom) and show a hint when you point to them, switching works on any screen, and an action step's instruction and demonstration change with it.
 - [ ] The input pictures read clearly: the hand looks natural, the thumb joins the palm, and no picture can be read as a rude gesture.
 
 ## Narration
