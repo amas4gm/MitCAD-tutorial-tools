@@ -202,6 +202,15 @@ test("a navigation step leaves the camera free a moment before its review", asyn
   assert.equal(f.phase(),"review");
 });
 
+test("a click demonstration can aim at a circle's outline instead of the middle", async () => {
+  const {page,cad} = startPage();
+  const circle = {sketch:"S2",curve:"c3"};
+  const plain = await page.LessonHints.prepare(cad,{text:"Click the circle.",target:{entity:circle},done:{pick:circle}},"trackpad");
+  assert.equal(plain.demo.frames[0].at,undefined);
+  const aimed = await page.LessonHints.prepare(cad,{text:"Click the circle.",target:{entity:circle},done:{pick:circle},demoAt:[.854,.146]},"trackpad");
+  assert.ok(aimed.demo.frames.every(frame => frame.at[0] === .854 && frame.at[1] === .146));
+});
+
 test("a typed value step demonstrates typing, not clicking the moving value box", async () => {
   const {page,cad} = startPage();
   const step = {text:"Type 10.",target:{field:"diameter"},done:{field:"diameter",value:"10 mm"}};
