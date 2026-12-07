@@ -266,6 +266,29 @@ test("command keys and animation respond to current platform bindings", async ()
   assert.deepEqual(requests,["view.fit","view.fit"]);
 });
 
+test("a step that keeps a selection goes back to its pick when the selection is lost", async () => {
+  const line = {sketch:"S1",curve:"c1"};
+  const f = startPage(course => {
+    Object.assign(course.steps[1],{id:"pick-line",text:"Select the line.",target:{entity:line},done:{pick:line},review:"Picked."});
+    course.steps.push({id:"dimension",chapter:"Find the design",title:"Dimension",text:"With the line selected, choose Sketch Dimension.",
+      review:"Measured.",target:{command:"sketch.dimension"},done:{tool_entered:"sketch.dimension"},
+      keepsSelection:"pick-line",selectionLostText:"The line is no longer selected."});
+  });
+  f.state.mode = "sketch"; f.state.tool = "selection";
+  await f.click("start-mouse"); await f.click("confirm");
+  f.complete("pick-line"); await flush(); await flush();
+  await f.tick(5000);
+  await f.click("next");
+  assert.equal(f.page.TutorialRuntime.state().index,2);
+  f.state.selection = [line];
+  await f.tick(1000);
+  assert.equal(f.page.TutorialRuntime.state().index,2,"a kept selection stays on the step");
+  f.state.selection = [];
+  await f.tick(1000);
+  assert.equal(f.page.TutorialRuntime.state().index,1,"a lost selection goes back to the pick");
+  assert.equal(f.get("status").textContent,"The line is no longer selected.");
+});
+
 test("the glossary marks each word's first use and lists the words a lesson uses", async () => {
   const f = startPage(course => {
     course.glossary = [{term:"chamfer", definition:"A flat cut across a corner.", forms:["chamfer","chamfers"]}];

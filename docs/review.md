@@ -27,6 +27,7 @@ Agents: go through this list yourself before you hand a tutorial over, and put t
 ## Hints and input
 
 - [ ] Each "put down the tool" step completes with Esc and also with a right-click. Every step completes however MITCAD lets you reach its result.
+- [ ] On each step that says "with … selected", click empty space first, then do the action. The lesson sends you back to select it again. On each "is selected" button, try it with nothing or the wrong thing selected: it doesn't accept it.
 - [ ] Pressing Esc in the middle of drawing a shape leads back to a step whose instruction is true again.
 - [ ] No step asks the learner to type into a drawing tool's floating value box. Exact sizes come from Sketch Dimension.
 
