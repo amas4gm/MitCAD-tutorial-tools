@@ -26,6 +26,7 @@ Agents: go through this list yourself before you hand a tutorial over, and put t
 ## Hints and input
 
 - [ ] Pressing Esc in the middle of drawing a shape leads back to a step whose instruction is true again.
+- [ ] No step asks the learner to type into a drawing tool's floating value box. Exact sizes come from Sketch Dimension.
 
 - [ ] Steps where you click, press a key or use a gesture show a **Show the input** button, and pressing it demonstrates the right input for your device.
 - [ ] The keys and gestures shown match your MITCAD settings and your device.
