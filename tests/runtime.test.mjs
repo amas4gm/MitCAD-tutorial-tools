@@ -289,6 +289,19 @@ test("a step that keeps a selection goes back to its pick when the selection is 
   assert.equal(f.get("status").textContent,"The line is no longer selected.");
 });
 
+test("a panel field out of view gets scroll advice until it is shown", async () => {
+  const f = startPage(course => {
+    Object.assign(course.steps[1],{id:"base-op",text:"Choose New Body.",target:{input:"operation"},done:null,
+      button:"New Body is selected",panel:"Extrude"});
+  });
+  await f.click("start-mouse"); await f.click("confirm");
+  await f.tick(1000);
+  assert.equal(f.get("status").textContent,"Scroll down in the Extrude panel to show Operation.");
+  f.state.guide.target = {x:10,y:10,width:150,height:26};
+  await f.tick(1000);
+  assert.equal(f.get("status").textContent,"");
+});
+
 test("the glossary marks each word's first use and lists the words a lesson uses", async () => {
   const f = startPage(course => {
     course.glossary = [{term:"chamfer", definition:"A flat cut across a corner.", forms:["chamfer","chamfers"]}];

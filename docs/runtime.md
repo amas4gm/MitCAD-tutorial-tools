@@ -40,6 +40,7 @@ window.TutorialCourse = {
 | `hintKind` | `"keys"` favors a key demonstration for a bound command. `"observe"` suppresses a click demonstration on an observation step. |
 | `test` | Calls the course's validator with the named test before granting completion. `pollTest:true` also watches for a value becoming valid while the step is active. |
 | `confirmIfActive`, `alreadyValidText` | `{label,target}` offers an acknowledgement if the required mode or panel is already active. `alreadyValidText` replaces the action prompt when the named model check already passes. |
+| `panel`, `fieldLabel`, `revealText` | A step whose target is a panel field (`{input}`) is watched automatically: while MITCAD reports the field out of view, the lesson says "Scroll down in the Extrude panel to show Operation." Name the panel with `panel` and override the words with `fieldLabel` or `revealText`. MITCAD 0.83 reports a scrolled-away field at the timeline instead of as hidden (see [upstream](../live/upstream.md)), so in 0.83 also say "Scroll down in the Extrude panel to …" in the instruction for a field below the fold (Operation, Extent, Flip). |
 | `watchBrowser`, `timelineObservation` | With a named Browser target, `watchBrowser:true` explains how to reveal a hidden body row. For a read-only timeline exercise in idle mode, `timelineObservation:true` puts the hold on the viewport so the callout leaves feature icons visible. |
 | `workspaceFallback` | Instruction to display for manual workspace identification when the native selector target is unavailable. |
 
