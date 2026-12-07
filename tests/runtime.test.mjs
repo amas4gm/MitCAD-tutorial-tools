@@ -302,6 +302,34 @@ test("a panel field out of view gets scroll advice until it is shown", async () 
   assert.equal(f.get("status").textContent,"");
 });
 
+test("a body hidden with the Browser eye gets advice to show it again", async () => {
+  const f = startPage(course => {
+    Object.assign(course.steps[1],{id:"browser",text:"Click the body's name in the Browser.",target:{browser:"Body1"},
+      done:{pick:{body:"b1"}},watchBrowser:true,review:"Picked."});
+    course.steps.push({id:"later",chapter:"Find the design",title:"Later",text:"Fit the view.",review:"Fitted.",
+      target:{command:"view.fit"},done:{command:"view.fit"}});
+  });
+  const bodies = [{uid:"b1",name:"Body1",visible:true}];
+  f.cad.query = async request => { assert.equal(request.query,"bodies"); return {count:1,bodies}; };
+  await f.click("start-mouse"); await f.click("confirm");
+  f.state.guide.target = {x:1,y:1,width:100,height:20};
+  await f.tick(1000);
+  assert.equal(f.get("status").textContent,"Select Body1 in the Browser: click its name, not the eye icon.");
+  bodies[0].visible = false;
+  await f.tick(1000);
+  assert.equal(f.get("status").textContent,"The eye icon beside Body1 in the Browser hid it. Click the eye again to show it, then click the name Body1 to select it.");
+  bodies[0].visible = true;
+  f.complete("browser"); await flush(); await flush();
+  await f.tick(5000);
+  await f.click("next");
+  bodies[0].visible = false;
+  await f.tick(2000);
+  assert.equal(f.get("status").textContent,"The eye icon beside Body1 in the Browser hid it. Click the eye again to show it.");
+  bodies[0].visible = true;
+  await f.tick(2000);
+  assert.equal(f.get("status").textContent,"");
+});
+
 test("the glossary marks each word's first use and lists the words a lesson uses", async () => {
   const f = startPage(course => {
     course.glossary = [{term:"chamfer", definition:"A flat cut across a corner.", forms:["chamfer","chamfers"]}];
