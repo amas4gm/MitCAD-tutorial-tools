@@ -33,6 +33,7 @@ Agents: go through this list yourself before you hand a tutorial over, and put t
 
 - [ ] Steps where you click, press a key or use a gesture show a **Show the input** button, and pressing it demonstrates the right input for your device.
 - [ ] The keys and gestures shown match your MITCAD settings and your device.
+- [ ] At the narrowest pane, the header stays on one row: title, Replay, the device switch and Sound, each icon the same size and each showing a hint when you point to it.
 - [ ] The mouse and touchpad icons in the header are recognizable (a mouse; a touchpad with its two buttons along the bottom) and show a hint when you point to them, switching works on any screen, and an action step's instruction and demonstration change with it.
 - [ ] The input pictures read clearly: the hand looks natural, the thumb joins the palm, and no picture can be read as a rude gesture.
 
