@@ -100,7 +100,7 @@ function rejects(result, reason) {
 async function startGeneratedLesson(folder, page) {
   const controls = new Map(),
     guides = [];
-  const element = () => ({ after() {}, pause() {}, replaceChildren() {}, focus() {} });
+  const element = () => ({ after() {}, pause() {}, replaceChildren() {}, focus() {}, setAttribute() {} });
   const document = {
     createElement: element,
     getElementById: (id) => controls.get(id),

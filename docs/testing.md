@@ -131,4 +131,15 @@ try {
 - Use a real touchpad for the touchpad path. Check the displayed gesture against the current MITCAD navigation settings. If the chosen device has no binding, follow the lesson's fallback. A mouse-only test cannot establish touchpad usability.
 - Inspect the resulting model. Compare measured dimensions, feature order and sketch degrees of freedom against the authored learning goal. For Meet MITCAD, check both fully defined sketches, the 30 mm cube and the 10 mm through-hole. Reopen a checkpoint and check that progress resumes as described.
 
+## Test with an agent's computer access
+
+An authoring agent can play most of a course through computer access, but some inputs need a person or a workaround. Record which steps were played for real, which were worked around, and which were left for a person.
+
+- Use the preview window `bin/preview-windows.ps1` launched, not the learner's own MITCAD. Opening MITCAD by name starts an ordinary copy with the user's profile. If the desktop shell comes to the front, click the preview window's title bar to bring it back.
+- The preview runs the commit it was launched from. After changing the runtime or syncing a course, launch a new preview to test the change.
+- Computer-access tools have no middle-button drag, and Windows ignores input synthesized from the agent's own shell. In the default mouse scheme, Shift with the scroll wheel pans, and dragging the view cube orbits; both complete navigation steps. For a real middle-button drag, ask a person with a mouse.
+- A touchpad path needs a real touchpad: scroll events from the agent are not touchpad gestures.
+- The preview log has a `Guide: step …` line for each guide event. Use it to confirm what MITCAD accepted, refused or held.
+- On each action step, press **Show the input** and switch devices once with the header switch.
+
 For text-only live guidance, the toolkit's [native circle test driver](../live/native-circle-smoke.mitcad-ui) exercises an XY plane mismatch, circle creation, held extra input and release. The native run passed 50 driver steps on Windows MITCAD 0.79. The [live agent playbook](../live/README.md) explains the separate MCP subscription and state checks.

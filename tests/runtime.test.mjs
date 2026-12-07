@@ -14,6 +14,7 @@ function startPage(configure = () => {}) {
   const element = () => ({
     hidden:false, children:[], textContent:"",
     after() {}, focus() {}, pause() {},
+    setAttribute(name,value) { this[name] = String(value); },
     querySelector() { return this.eyebrow ??= element(); },
     replaceChildren(...children) { this.children = children; }
   });
@@ -152,6 +153,31 @@ test("a tool-exit step offers Show the input for its Esc key", async () => {
   await f.click("show-input");
   assert.equal(f.demos.length,1);
   assert.equal(f.demos[0].frames.length > 0,true);
+});
+
+test("the learner can switch between mouse and touchpad at any point", async () => {
+  const f = startPage(course => {
+    Object.assign(course.steps[1],{id:"zoom",text:"Zoom the view.",target:{view:true},done:{navigate:"zoom"},navigate:"zoom"});
+  });
+  f.cad.navigation = async () => ({platform:"windows",
+    mouse:{zoom:[{device:"mouse",input:"wheel",modifiers:[]}]},
+    trackpad:{zoom:[{device:"trackpad",input:"pinch",fingers:2,modifiers:[]}]}});
+  assert.equal(f.get("device-switch").hidden,true,"no switch before the learner chooses");
+  await f.click("start-mouse");
+  assert.equal(f.get("device-switch").hidden,false);
+  assert.equal(f.get("use-mouse")["aria-pressed"],"true");
+  await f.click("use-trackpad"); // On a reading screen: nothing to redraw.
+  assert.equal(f.phase(),"reading");
+  await f.click("confirm");
+  assert.match(f.get("instruction").textContent + f.guides.at(-1).text,/pinch/);
+  const shown = f.guides.length;
+  await f.click("use-mouse");
+  assert.equal(f.get("use-mouse")["aria-pressed"],"true");
+  assert.equal(f.get("use-trackpad")["aria-pressed"],"false");
+  assert.equal(f.phase(),"task");
+  assert.equal(f.guides.length,shown + 1,"the action step is shown again");
+  assert.match(f.guides.at(-1).text,/wheel/);
+  assert.doesNotMatch(f.guides.at(-1).text,/pinch/);
 });
 
 test("an author can lock the camera during inspection or omit the pause", async () => {

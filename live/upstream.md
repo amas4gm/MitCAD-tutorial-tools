@@ -33,3 +33,8 @@ The public tracker search covered tutorial, guide, chat, learner questions, MCP 
 ### Tell tutorial pages which theme MITCAD is using
 
 Filed as [mitcad#1306](https://github.com/mitcad/Mitcad/issues/1306). As of 0.83.0, `mitcad.state()` has no theme and there is no theme event, so tutorial pages can't follow MITCAD's light or dark theme. The toolkit's dark theme waits for this request. [Toolkit plan](https://github.com/amas4gm/MitCAD-tutorial-tools/issues/1)
+
+### Not filed yet
+
+- **Undo for the learner.** A page can't run Undo, so a "take that back for me" button isn't possible; the learner must press Undo. Worth requesting if courses need it.
+- **Stale callout after a canceled panel.** In 0.83.0, after the learner cancels a command panel, the native callout can keep the panel step's old text (for example "Find Profiles…") until the next step starts. Minor; check again on a newer MITCAD before filing.
