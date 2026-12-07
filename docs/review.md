@@ -15,6 +15,7 @@ Agents: go through this list yourself before you hand a tutorial over, and put t
 - [ ] Every instruction is accurate: the named tool, field, menu or key exists and is spelled as MITCAD shows it.
 - [ ] Each step asks for one action. A step doesn't hide a second action, such as "select the edge and press Dimension".
 - [ ] New words (profile, constraint, workspace) are explained the first time the learner needs them.
+- [ ] The start page's glossary lists the CAD words the lesson uses. Point to a few dotted words in the lesson: each definition is right for this lesson, and no command name (such as Sketch Dimension) is marked as a word.
 - [ ] The pacing suits a first-time CAD user: no step feels rushed, and no explanation runs long.
 
 ## Mistakes and recovery
@@ -30,7 +31,7 @@ Agents: go through this list yourself before you hand a tutorial over, and put t
 
 - [ ] Steps where you click, press a key or use a gesture show a **Show the input** button, and pressing it demonstrates the right input for your device.
 - [ ] The keys and gestures shown match your MITCAD settings and your device.
-- [ ] The mouse and touchpad icons in the header works on any screen, and an action step's instruction and demonstration change with it.
+- [ ] The mouse and touchpad icons in the header are recognizable (a mouse; a touchpad with its two buttons along the bottom), switching works on any screen, and an action step's instruction and demonstration change with it.
 - [ ] The input pictures read clearly: the hand looks natural, the thumb joins the palm, and no picture can be read as a rude gesture.
 
 ## Narration

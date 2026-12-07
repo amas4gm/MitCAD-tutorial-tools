@@ -28,7 +28,7 @@ Read [`skills/author-mitcad-tutorials/SKILL.md`](skills/author-mitcad-tutorials/
 
 ## What a tutorial can be
 
-- **Published course:** a finished, offline tutorial with lesson pages, MITCAD highlights, a **Show the input** demonstration for the learner's mouse or touchpad (switchable at any point), narration and saved progress. This is what the request-and-review workflow produces.
+- **Published course:** a finished, offline tutorial with lesson pages, MITCAD highlights, a **Show the input** demonstration for the learner's mouse or touchpad (switchable at any point), a glossary of CAD words (listed on the start page, shown on hover in the lesson), narration and saved progress. This is what the request-and-review workflow produces.
 - **Live lesson:** an AI tutor teaches one learner in real time through MITCAD's chat, using a short recipe. [Live lesson guide](live/README.md)
 
 **Intro to CAD: Meet MITCAD** is the first course built to this standard. [See its source](https://github.com/amas4gm/MITCAD_tutorials_Intro_to_CAD_Meet_MITCAD)

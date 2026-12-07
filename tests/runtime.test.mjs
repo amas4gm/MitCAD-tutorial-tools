@@ -16,7 +16,10 @@ function startPage(configure = () => {}) {
     after() {}, focus() {}, pause() {},
     setAttribute(name,value) { this[name] = String(value); },
     querySelector() { return this.eyebrow ??= element(); },
-    replaceChildren(...children) { this.children = children; }
+    replaceChildren(...children) {
+      this.children = children;
+      this.textContent = children.map(child => typeof child === "string" ? child : child.textContent).join("");
+    }
   });
   const get = id => {
     assert.ok(elements.has(id), "missing control " + id);
@@ -83,7 +86,7 @@ function startPage(configure = () => {}) {
     }
     clock = end;
   }
-  return {page,cad,get,click,tick,complete,document,progress,places,guides,demos,state,
+  return {page,cad,get,click,tick,complete,document,progress,places,guides,demos,state,elements,
     phase:() => page.TutorialRuntime.state().phase, notify:event => listener(event)};
 }
 
@@ -257,6 +260,32 @@ test("command keys and animation respond to current platform bindings", async ()
   const svg = Buffer.from(result.demo.frames[0].image.split(",")[1],"base64").toString();
   assert.match(svg,/Command \+ &lt;/);
   assert.deepEqual(requests,["view.fit","view.fit"]);
+});
+
+test("the glossary marks each word's first use and lists the words a lesson uses", async () => {
+  const f = startPage(course => {
+    course.glossary = [{term:"chamfer", definition:"A flat cut across a corner.", forms:["chamfer","chamfers"]}];
+    course.glossaryOmit = ["origin"];
+    Object.assign(course.steps[0],{text:"Draw a sketch on a plane. The sketch has two chamfers. Click Create Sketch at the origin."});
+  });
+  const g = f.page.LessonGlossary;
+  const marked = text => g.parts(text).map(part => part.term ? "[" + part.text + "]" : part.text).join("");
+  assert.equal(marked("Draw a sketch on a plane. The sketch has two chamfers. Click Create Sketch at the origin."),
+    "Draw a [sketch] on a [plane]. The sketch has two [chamfers]. Click Create Sketch at the origin.");
+  assert.equal(marked("Sketch the circle. Sketch Dimension measures it."),"[Sketch] the circle. Sketch Dimension measures it.");
+  assert.equal(marked("Use Cut. Cut removes material."),"Use Cut. [Cut] removes material.");
+  assert.equal(marked("CAD <b>"),"[CAD] <b>");
+  assert.match(g.html("a <b> & a sketch"),/^a &lt;b&gt; &amp; a <span class="term" tabindex="0" data-term="sketch" aria-describedby="glossary-tip">sketch<\/span>$/);
+  assert.deepEqual([...g.used(["a chamfer on a face"]).map(entry => entry.term)],["chamfer","face"]);
+  assert.ok(f.elements.has("glossary"),"the welcome page lists the lesson's words");
+  assert.ok(f.elements.has("glossary-tip"));
+  await f.click("start-mouse");
+  const shown = ["instruction","concept"].map(f.get).find(box => box.children.length);
+  const words = shown.children.filter(child => typeof child !== "string");
+  assert.deepEqual([...words.map(word => word.textContent)],["sketch","plane","chamfers"]);
+  assert.equal(words[0]["data-term"],"sketch");
+  assert.equal(words[0]["aria-describedby"],"glossary-tip");
+  assert.match(shown.textContent,/Click Create Sketch at the origin\.$/);
 });
 
 test("gesture hints follow the selected device and an unbound gesture can be skipped", async () => {

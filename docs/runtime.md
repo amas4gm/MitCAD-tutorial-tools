@@ -69,6 +69,12 @@ Esc inside a drawing tool takes back its point in progress, and a second Esc end
 
 `undoOnFailure:{id,returnTo,instruction}` guides a single Undo for a failed model check. `undoUnexpected` adds a learner-facing `hint` and `detect(api)` which returns a correction when a premature edit occurred.
 
+## Glossary
+
+`runtime/glossary.js` holds a shared list of CAD words with plain definitions (sketch, plane, profile, constraint, driving dimension, degrees of freedom, extrude, body, face, orbit and more). The page loads it after `course.js` and before `runtime/shell.js`. The welcome screen lists, in a collapsed **Glossary** section, every entry the lesson's intro, steps and finish text use. The runtime marks the first use of each word in a block of text (the welcome lead and sections, the step text, the task, the review and the finish text) with a dotted underline. Hovering, keyboard focus or a tap shows the definition in one shared tooltip (`#glossary-tip`, `role="tooltip"`); a click or Enter pins it, and Esc or a click elsewhere closes it. Headings, buttons and status messages are not marked.
+
+A course adds or replaces entries with `glossary:[{term,definition,forms}]` and drops shared ones with `glossaryOmit:["term"]` in its `TutorialCourse`. `forms` are the spellings to mark, matched case-sensitively as written. A lower-case form also matches with a capital at the start of a sentence, unless the next word is also capitalized: that keeps command names such as "Sketch Dimension" and "Create Sketch" unmarked. Add a capitalized form only for a name that is itself the term (`Browser`, `Timeline`, `Extrude`). `LessonGlossary.parts(text)` shows what a text will mark, for checking a course.
+
 ## Hints, placement and audio
 
 `window.LessonHints.prepare(cad,step,device)` returns a promise for `{instruction,keys,demo}` and sets `unavailable:true` for an unbound gesture. Device values are `"mouse"` and `"trackpad"`. Each call resolves the host's current shortcuts or navigation preferences. The runtime sends `demo` to `cad.demonstrate` after a mismatch or eight seconds of inactivity when a meaningful demonstration exists. Whenever a step has a `demo`, the shared shell also shows a **Show the input** button that plays it on demand; it is hidden on reading screens, reviews and steps without a demonstration. `exitSketchTool` steps offer it too, for their Esc key. Reduced-motion settings produce a still frame (the last one: the press, ripple, trail or open pinch).

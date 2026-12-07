@@ -68,7 +68,7 @@ function lessonPage(folder, id, assets) {
       throw Error("Missing or external tutorial resource: "+resource);
     }
   }
-  for (const required of ["runtime/lesson.css","runtime/shell.js","runtime/hints.js","runtime/lesson.js"]) {
+  for (const required of ["runtime/lesson.css","runtime/glossary.js","runtime/shell.js","runtime/hints.js","runtime/lesson.js"]) {
     if (!resources.includes(required)) throw Error("The page must load "+required);
   }
   return styleNotes(folder,page);
