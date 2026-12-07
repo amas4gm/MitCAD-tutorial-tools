@@ -27,6 +27,8 @@ Write for someone who can use a computer and may be opening a 3D application for
 
 ## Text, voice and layout
 
+Number a lesson that belongs to a series: title it "Series NN: Lesson name" ("Intro to CAD 01: Meet MITCAD") in `tutorial.json`, in `course.js` (with `shortTitle` "Series NN") and in the page title, and set `tutorial.json`'s `order` to the same number so MITCAD lists the series in order.
+
 Use short, concrete sentences. Use “select” for a choice, “click” when the action is specifically a click, and “press” for a key. Explain words such as profile and constraint when their effects are visible. The shared glossary backs this up: the start page lists the CAD words a lesson uses, and the lesson text marks each word's first use in a block with a dotted underline that shows the definition on hover, focus or tap. Still explain a word in the text where it matters; the glossary is for a learner who missed it or forgot. Write course text so the glossary words read naturally, and add a course entry for a word the shared list lacks. Keep hints specific and neutral. State an observable result or the next corrective action. A learner who has simply arrived at an information card can read it and press OK.
 
 The spoken script is an edited reading of the on-screen instruction. Write “thirty millimeters” for `30 mm`, “X Y plane” for `XY`, and “Escape” for `Esc`. Listen to changed clips while performing the step. Adjust the words in that clip if the voice runs words together or reads a symbol literally. Use the same pronunciation throughout a course. [Pronunciation examples, auditioning and regeneration](audio.md)
