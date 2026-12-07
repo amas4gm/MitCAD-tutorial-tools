@@ -1,0 +1,42 @@
+# Review a tutorial
+
+Use this checklist when an AI agent hands you a tutorial to review (step 3 of [how a tutorial gets made](../README.md#how-a-tutorial-gets-made)). You don't need to read the rest of the toolkit. Play the tutorial in MITCAD from the start, then send the agent a list of what to change: the step, what you saw and what you expected.
+
+Agents: go through this list yourself before you hand a tutorial over, and put the answers in your review notes.
+
+## Before you start
+
+- [ ] The agent's review notes say which MITCAD version and which devices (mouse, touchpad) it tested, which checks were real UI tests and which were automated fixtures, and what it could not test.
+- [ ] `node bin/tutorial.mjs check` passes. Any warning it prints is either fixed or explained in the review notes.
+
+## Content
+
+- [ ] By the end, the learner has made what the request asked for, and the finished result matches the stated sizes or shape.
+- [ ] Every instruction is accurate: the named tool, field, menu or key exists and is spelled as MITCAD shows it.
+- [ ] Each step asks for one action. A step doesn't hide a second action, such as "select the edge and press Dimension".
+- [ ] New words (profile, constraint, workspace) are explained the first time the learner needs them.
+- [ ] The pacing suits a first-time CAD user: no step feels rushed, and no explanation runs long.
+
+## Mistakes and recovery
+
+- [ ] Try one wrong action on a few steps: the wrong edge, face or plane, an extra click, Esc, Cancel. The tutorial doesn't advance, and it tells you calmly what to do instead.
+- [ ] Where a mistake changes the model, the tutorial explains what changed and how to undo it.
+- [ ] Close the tutorial partway and reopen it. It resumes where you were, or explains why it can't.
+
+## Hints and input
+
+- [ ] Steps where you click, press a key or use a gesture show a **Show the input** button, and pressing it demonstrates the right input for your device.
+- [ ] The keys and gestures shown match your MITCAD settings and your device.
+
+## Narration
+
+- [ ] The spoken text says the same thing as the on-screen text.
+- [ ] Tool names, axes, numbers and units are pronounced correctly.
+- [ ] Sound can be turned off, and Replay repeats the current clip.
+
+## Look and layout
+
+- [ ] The tutorial uses the shared look. Any course styling is listed in the review notes with its reason (see [Visual style](style.md#visual-style)).
+- [ ] The highlight and the callout don't cover what you need to see, in both a wide and a narrow MITCAD window.
+- [ ] Images read well and have no transparent background.
+- [ ] Once MITCAD supports it: the tutorial looks right in both the light and the dark theme.

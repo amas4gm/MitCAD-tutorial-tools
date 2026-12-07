@@ -27,3 +27,9 @@ The original shortcut issue was closed as shipped for **tutorial pages** in 0.74
 ### Related work checked on 2 December 2026
 
 The public tracker search covered tutorial, guide, chat, learner questions, MCP gestures and elicitation, including closed issues. The results contained the existing page-binding work and the guide engine. No matching external-guide question or live-binding issue surfaced. The tool-exit and exact-entity selection requests already have issues. [Initial tutorial request](https://github.com/mitcad/Mitcad/issues/404) · [Active tool](https://github.com/mitcad/Mitcad/issues/940) · [Specific entity](https://github.com/mitcad/Mitcad/issues/941)
+
+## Tutorial page requests
+
+### Tell tutorial pages which theme MITCAD is using
+
+Filed as [mitcad#1306](https://github.com/mitcad/Mitcad/issues/1306). As of 0.83.0, `mitcad.state()` has no theme and there is no theme event, so tutorial pages can't follow MITCAD's light or dark theme. The toolkit's dark theme waits for this request. [Toolkit plan](https://github.com/amas4gm/MitCAD-tutorial-tools/issues/1)

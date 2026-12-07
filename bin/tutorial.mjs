@@ -71,6 +71,38 @@ function lessonPage(folder, id, assets) {
   for (const required of ["runtime/lesson.css","runtime/shell.js","runtime/hints.js","runtime/lesson.js"]) {
     if (!resources.includes(required)) throw Error("The page must load "+required);
   }
+  return styleNotes(folder,page);
+}
+// Course styling is allowed (docs/style.md, Visual style), so these are
+// warnings for the author and reviewer, never failures.
+const namedColours = "aqua|beige|black|blue|brown|crimson|cyan|fuchsia|gold|gray|green|grey|indigo|ivory|lavender|lime|magenta|maroon|navy|olive|orange|pink|purple|red|salmon|silver|tan|teal|tomato|turquoise|violet|white|yellow";
+function styleNotes(folder, page) {
+  const notes = [];
+  const markup = page.replace(/<!--[\s\S]*?-->/g,"");
+  if (/<style\b/i.test(markup)) notes.push("the page has a <style> block: move course styling to course.css");
+  if (/<[a-z][^<>]*\sstyle\s*=/i.test(markup)) notes.push("the page has a style attribute: move course styling to course.css");
+  const sheets = [...markup.matchAll(/<link\b[^>]*?\bhref\s*=\s*["']([^"']+\.css)["']/gi)].map(m=>m[1]);
+  for (const sheet of sheets.filter(name=>name!=="runtime/lesson.css")) {
+    if (sheets.indexOf(sheet) < sheets.indexOf("runtime/lesson.css")) notes.push(sheet+" loads before runtime/lesson.css: load course styling after it");
+    const css = readFileSync(join(folder,sheet),"utf8").replace(/\/\*[\s\S]*?\*\//g,"");
+    const rules = (css.match(/\{/g) || []).length;
+    notes.push("course adds "+rules+" style rule"+(rules===1?"":"s")+" in "+sheet+": list them in the review notes");
+    const values = [...css.matchAll(/:([^;{}]+)/g)].map(m=>m[1].replace(/var\([^()]*\)/g,"")).join(";");
+    const literal = values.match(new RegExp(String.raw`#[0-9a-f]{3,8}\b|\b(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch)\(|\b(?:`+namedColours+")\\b","gi"));
+    if (literal) notes.push(sheet+" uses literal colours ("+[...new Set(literal.map(v=>v.toLowerCase()))].join(", ")+"): use the shared colour variables so the theme can change");
+  }
+  for (const name of listFiles(folder).filter(name=>!name.startsWith("runtime/") && /\.(png|webp)$/i.test(name))) {
+    if (hasAlpha(readFileSync(join(folder,name)))) notes.push(name+" has transparency: use an opaque image that reads well on light and dark themes");
+  }
+  return notes;
+}
+function hasAlpha(bytes) {
+  if (bytes.subarray(1,4).toString("latin1")==="PNG") {
+    if ([4,6].includes(bytes[25])) return true;
+    return bytes.includes(Buffer.from("tRNS","latin1"));
+  }
+  if (bytes.subarray(0,4).toString("latin1")==="RIFF" && bytes.subarray(12,16).toString("latin1")==="VP8X") return Boolean(bytes[20] & 0x10);
+  return false;
 }
 function makeCourse(root,id,title) {
   if (!title?.trim() || !id) throw Error("init requires --id and --title.");
@@ -112,7 +144,7 @@ function run() {
   if (typeof pin.id !== "string") throw Error("Missing lesson id.");
   const folder = checkFolder(root,pin.id);
   if (command === "init") makeCourse(root,pin.id,values.title);
-  lessonPage(folder,pin.id,assets);
+  const notes = lessonPage(folder,pin.id,assets);
   const target = join(folder,"runtime");
   const old = listFiles(target);
   // Only remove a previously generated file when its original digest still matches.
@@ -133,5 +165,6 @@ function run() {
     write(pinPath,json({id:pin.id,toolkit:repository,revision,assets:hashes}));
   }
   console.log(basename(root)+": "+Object.keys(assets).length+" shared runtime files verified at "+revision+".");
+  for (const note of notes) console.warn("warning: "+note);
 }
 try { run(); } catch (error) { console.error(error.message); process.exitCode=1; }

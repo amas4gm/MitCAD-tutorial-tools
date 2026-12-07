@@ -259,3 +259,37 @@ test("an upgrade rejected by page validation leaves the prior course and pin usa
   rejects(f.action("sync", "--update"), /resource/);
   assert.deepEqual(snapshot(f.course), old);
 });
+
+test("check warns about course styling and transparent images but never fails on them", (t) => {
+  const f = fixture(t);
+  f.init();
+  const clean = f.action("check");
+  assert.equal(clean.status, 0, clean.stderr);
+  assert.doesNotMatch(clean.stderr, /warning/);
+  const page = join(f.lesson, "index.html");
+  writeFileSync(
+    page,
+    text(page)
+      .replace("</head>", '<link rel="stylesheet" href="course.css"><style>p { margin: 0 }</style></head>')
+      .replace("<body>", '<body style="margin: 0">'),
+  );
+  writeFileSync(
+    join(f.lesson, "course.css"),
+    "/* white in a comment is fine */\n#keys kbd { color: var(--blue); white-space: nowrap; }\n.result-image { border: 1px solid #fff; background: white; }\n",
+  );
+  const png = Buffer.alloc(33);
+  Buffer.from("\x89PNG\r\n\x1a\n", "latin1").copy(png);
+  png[25] = 6; // RGBA colour type
+  writeFileSync(join(f.lesson, "result.png"), png);
+  const opaque = Buffer.from(png);
+  opaque[25] = 2; // RGB
+  writeFileSync(join(f.lesson, "opaque.png"), opaque);
+  const result = f.action("check");
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(result.stderr, /warning: the page has a <style> block/);
+  assert.match(result.stderr, /warning: the page has a style attribute/);
+  assert.match(result.stderr, /warning: course adds 2 style rules in course\.css/);
+  assert.match(result.stderr, /course\.css uses literal colours \(#fff, white\)/);
+  assert.match(result.stderr, /warning: result\.png has transparency/);
+  assert.doesNotMatch(result.stderr, /opaque\.png|--blue|nowrap/);
+});

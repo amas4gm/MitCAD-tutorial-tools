@@ -122,6 +122,23 @@ test("the text-only starter holds its reading screen and completes on native Fit
   assert.equal(f.get("playback").hidden,true);
 });
 
+test("Show the input plays the step's demonstration on demand and hides without one", async () => {
+  const f = startPage();
+  await f.click("start-mouse");
+  assert.equal(f.phase(),"reading");
+  assert.equal(f.get("show-input").hidden,true,"a reading screen has no input to show");
+  await f.click("confirm");
+  assert.equal(f.phase(),"task");
+  assert.equal(f.get("show-input").hidden,false);
+  assert.match(source("runtime/shell.js"),/id="show-input"[^>]*>Show the input</);
+  await f.click("show-input");
+  assert.equal(f.demos.length,1);
+  await f.tick(8000);
+  assert.equal(f.demos.length,1,"pressing the button replaces the automatic demonstration");
+  f.complete("fit"); await flush();
+  assert.equal(f.get("show-input").hidden,true,"no demonstration after the step completes");
+});
+
 test("an author can lock the camera during inspection or omit the pause", async () => {
   for (const timed of [true,false]) {
     const f = startPage(course => {

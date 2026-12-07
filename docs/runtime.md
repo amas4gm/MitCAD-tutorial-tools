@@ -63,10 +63,10 @@ For a sketch tool that keeps drawing after placing geometry, `exitSketchTool:tru
 
 ## Hints, placement and audio
 
-`window.LessonHints.prepare(cad,step,device)` returns a promise for `{instruction,keys,demo}` and sets `unavailable:true` for an unbound gesture. Device values are `"mouse"` and `"trackpad"`. Each call resolves the host's current shortcuts or navigation preferences. The runtime sends `demo` to `cad.demonstrate` after a mismatch or eight seconds of inactivity when a meaningful demonstration exists. Reduced-motion settings produce a still frame.
+`window.LessonHints.prepare(cad,step,device)` returns a promise for `{instruction,keys,demo}` and sets `unavailable:true` for an unbound gesture. Device values are `"mouse"` and `"trackpad"`. Each call resolves the host's current shortcuts or navigation preferences. The runtime sends `demo` to `cad.demonstrate` after a mismatch or eight seconds of inactivity when a meaningful demonstration exists. Whenever a step has a `demo`, the shared shell also shows a **Show the input** button that plays it on demand; it is hidden on reading screens, reviews and steps without a demonstration. Reduced-motion settings produce a still frame.
 
 A viewport target identifies the whole drawing area. It cannot anchor a hint to an arbitrary point on a particular face. Browser rows must be visible to have a highlight rectangle. A panel field highlights that field, even when the task's commit button is elsewhere. Give a textual landmark or verify a model query for these cases. The runtime suppresses click animation for whole-viewport and plane targets, timeline observation, and field-targeted command commits.
 
 The page loads optional local narration banks before `runtime/shell.js` and `runtime/lesson.js`. `window.lessonRecordings` maps clip paths to base64 Ogg data. The shared controls play available clips, replay the current instruction or review, and honor mute. For diagnostics, `window.TutorialRuntime.state()` returns a snapshot containing `phase`, zero-based `index` and current audio `clip`. See [local narration](audio.md).
 
-Run `node --test tests/runtime.test.mjs` from the toolkit root for the portable bridge tests. Also play the course inside MITCAD to verify its actual toolbar, geometry picks, command panels and learner-visible results.
+Run `node --test` from the toolkit root (or `node --test tests/runtime.test.mjs`) for the portable bridge tests. Also play the course inside MITCAD to verify its actual toolbar, geometry picks, command panels and learner-visible results.
