@@ -141,5 +141,7 @@ An authoring agent can play most of a course through computer access, but some i
 - A touchpad path needs a real touchpad: scroll events from the agent are not touchpad gestures.
 - The preview log has a `Guide: step …` line for each guide event. Use it to confirm what MITCAD accepted, refused or held.
 - On each action step, press **Show the input** and switch devices once with the header switch.
+- After placing a point in a drawing tool, press Esc once, then twice, and check that the lesson goes back to a step that matches what is on screen.
+- Read the preview log after a person reports a stuck step: `value not typed in diameter, not its 10 mm` showed that a learner was clicking the moving value box instead of typing.
 
 For text-only live guidance, the toolkit's [native circle test driver](../live/native-circle-smoke.mitcad-ui) exercises an XY plane mismatch, circle creation, held extra input and release. The native run passed 50 driver steps on Windows MITCAD 0.79. The [live agent playbook](../live/README.md) explains the separate MCP subscription and state checks.

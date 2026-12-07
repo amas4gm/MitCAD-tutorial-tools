@@ -37,4 +37,5 @@ Filed as [mitcad#1306](https://github.com/mitcad/Mitcad/issues/1306). As of 0.83
 ### Not filed yet
 
 - **Undo for the learner.** A page can't run Undo, so a "take that back for me" button isn't possible; the learner must press Undo. Worth requesting if courses need it.
+- **Let a step keep Esc from discarding a drawing tool's point.** Pages can only recover after the fact (`lostInput`). A step option to hold Esc while the point is needed would be simpler for beginners.
 - **Stale callout after a canceled panel.** In 0.83.0, after the learner cancels a command panel, the native callout can keep the panel step's old text (for example "Find Profiles…") until the next step starts. Minor; check again on a newer MITCAD before filing.

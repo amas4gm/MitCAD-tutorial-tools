@@ -180,6 +180,40 @@ test("the learner can switch between mouse and touchpad at any point", async () 
   assert.doesNotMatch(f.guides.at(-1).text,/pinch/);
 });
 
+test("a typed value step demonstrates typing, not clicking the moving value box", async () => {
+  const {page,cad} = startPage();
+  const step = {text:"Type 10.",target:{field:"diameter"},done:{field:"diameter",value:"10 mm"}};
+  const help = await page.LessonHints.prepare(cad,step,"mouse");
+  assert.equal(help.demo.frames.length,6);
+  const svgs = help.demo.frames.map(frame => Buffer.from(frame.image.split(",")[1],"base64").toString());
+  assert.match(svgs[0],/>1</);
+  assert.match(svgs[5],/>0</);
+  assert.ok(svgs.every(svg => !/<path d="M58 65V51/.test(svg)),"no mouse button is drawn");
+});
+
+test("a step that loses its in-progress point offers to place it again or returns to the tool", async () => {
+  const f = startPage(course => {
+    Object.assign(course.steps[1],{id:"diameter",text:"Type 10.",target:{field:"diameter"},
+      done:{field:"diameter",value:"10 mm"},mismatchText:"Type 10 first.",
+      lostInput:{tool:"sketch.circle",toolStep:"viewport",pointStep:"diameter",pointButton:"Place the center again"}});
+  });
+  f.state.mode = "sketch"; f.state.tool = "sketch.circle";
+  await f.click("start-mouse"); await f.click("confirm");
+  assert.equal(f.phase(),"task");
+  f.notify({event:"mismatch",step:"diameter",got:{field:"diameter",value:""}}); await flush();
+  assert.equal(f.get("status").textContent,"Type 10 first.");
+  f.state.guide.target = {x:1,y:1,width:130,height:22};
+  await f.tick(1200);
+  assert.equal(f.get("resume").hidden,true,"the value box is still there");
+  delete f.state.guide.target; // Esc took the center back: the box is gone.
+  await f.tick(1200);
+  assert.equal(f.get("resume").hidden,false);
+  assert.equal(f.get("resume").textContent,"Place the center again");
+  f.state.tool = "selection"; // A second Esc ended the tool.
+  await f.tick(600);
+  assert.equal(f.page.TutorialRuntime.state().index,0,"back to the tool step");
+});
+
 test("an author can lock the camera during inspection or omit the pause", async () => {
   for (const timed of [true,false]) {
     const f = startPage(course => {

@@ -25,6 +25,8 @@ Agents: go through this list yourself before you hand a tutorial over, and put t
 
 ## Hints and input
 
+- [ ] Pressing Esc in the middle of drawing a shape leads back to a step whose instruction is true again.
+
 - [ ] Steps where you click, press a key or use a gesture show a **Show the input** button, and pressing it demonstrates the right input for your device.
 - [ ] The keys and gestures shown match your MITCAD settings and your device.
 - [ ] The **Mouse | Touchpad** switch in the header works on any screen, and an action step's instruction and demonstration change with it.
