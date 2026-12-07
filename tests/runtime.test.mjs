@@ -187,6 +187,21 @@ test("the learner can switch between mouse and touchpad at any point", async () 
   assert.doesNotMatch(f.guides.at(-1).text,/pinch/);
 });
 
+test("a navigation step leaves the camera free a moment before its review", async () => {
+  const f = startPage(course => {
+    Object.assign(course.steps[1],{id:"orbit",text:"Orbit.",target:{view:true},done:{navigate:"orbit"},navigate:"orbit",reviewPause:undefined});
+  });
+  f.cad.navigation = async () => ({platform:"windows",mouse:{orbit:[{device:"mouse",input:"middle",modifiers:[]}]},trackpad:{orbit:[]}});
+  await f.click("start-mouse"); await f.click("confirm");
+  f.complete("orbit"); await flush(); await flush();
+  assert.equal(f.phase(),"observing");
+  assert.equal(f.get("review-countdown").hidden,false);
+  await f.tick(3900);
+  assert.equal(f.phase(),"observing");
+  await f.tick(200);
+  assert.equal(f.phase(),"review");
+});
+
 test("a typed value step demonstrates typing, not clicking the moving value box", async () => {
   const {page,cad} = startPage();
   const step = {text:"Type 10.",target:{field:"diameter"},done:{field:"diameter",value:"10 mm"}};
