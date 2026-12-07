@@ -37,6 +37,7 @@ Agents: go through this list yourself before you hand a tutorial over, and put t
 - [ ] With MITCAD's window at its smallest supported size, each panel step's field is either in view or the instruction says to scroll the panel to it, and the outline is on that field, not elsewhere.
 - [ ] At the narrowest pane, the header stays on one row: the title, then the device switch, Replay and Sound on the right, each icon the same size and each showing a hint when you point to it.
 - [ ] The mouse and touchpad icons in the header are recognizable (a mouse; a touchpad with its two buttons along the bottom) and show a hint when you point to them, switching works on any screen, and an action step's instruction and demonstration change with it.
+- [ ] With a touchpad in a mouse navigation scheme, each navigation step either teaches a way that works (the orientation cube for orbit) or offers Skip only when nothing counts.
 - [ ] The input pictures read clearly: the hand looks natural, the thumb joins the palm, and no picture can be read as a rude gesture.
 
 ## Narration

@@ -379,3 +379,16 @@ test("gesture hints follow the selected device and an unbound gesture can be ski
   assert.equal(f.phase(),"review");
   assert.match(f.get("review-text").textContent,/skipped/);
 });
+
+test("an orbit with no touchpad gesture is taught with the orientation cube", async () => {
+  const f = startPage();
+  f.cad.navigation = async () => ({platform:"windows",
+    mouse:{orbit:[{device:"mouse",input:"middle",modifiers:["shift"]}]}, trackpad:{orbit:[]}});
+  const step = {id:"orbit",text:"Orbit.",target:{view:true},done:{navigate:"orbit"},navigate:"orbit"};
+  const pad = await f.page.LessonHints.prepare(f.cad,step,"trackpad");
+  assert.equal(pad.unavailable,undefined);
+  assert.match(pad.instruction,/orientation cube.*press the touchpad and drag/);
+  assert.ok(pad.demo);
+  const mouse = await f.page.LessonHints.prepare(f.cad,step,"mouse");
+  assert.match(mouse.instruction,/Shift/);
+});
