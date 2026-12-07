@@ -191,7 +191,10 @@ for (const [i, clip] of script.entries()) {
   if (previous && previous.clip.text === clip.text) {
     writeAtomic(checkedFile(recordings, clip.path), previous.audio);
     const { sha256, seconds, chunks: count, renderKey } = previous.clip;
-    result.push({ ...clip, sha256, seconds, chunks: count, renderKey, renderedWith: previous.renderedWith });
+    // Name the Node and FFmpeg that voiced a kept clip only where they
+    // differ from this run's, so the manifest doesn't churn between renders.
+    const same = previous.renderedWith.node === engine.node && previous.renderedWith.ffmpegVersion === ffmpegVersion;
+    result.push({ ...clip, sha256, seconds, chunks: count, renderKey, ...(same ? {} : { renderedWith: previous.renderedWith }) });
     console.log(i + 1 + "/" + script.length + " " + clip.path + " kept from the last commit");
     continue;
   }
