@@ -202,6 +202,25 @@ test("a navigation step leaves the camera free a moment before its review", asyn
   assert.equal(f.phase(),"review");
 });
 
+test("a value step allows Undo and Delete and says at once when a wrong number was entered", async () => {
+  let problem = "Give the circle a 10 mm diameter.";
+  const f = startPage(course => {
+    Object.assign(course.steps[1],{id:"diameter",text:"Type 10 mm and press Enter.",target:{view:true},done:null,
+      test:"diameter",pollTest:true,button:"Check diameter",reviewPause:undefined});
+    course.check = async () => problem;
+  });
+  await f.click("start-mouse"); await f.click("confirm");
+  assert.deepEqual([...f.guides.at(-1).allow],["edit.undo","edit.redo","sketch.delete","sketch.remove"]);
+  await f.tick(1000);
+  assert.equal(f.get("status").textContent,"","the starting problem is the instruction, not an error");
+  problem = "The diameter is 20 mm. Press Esc to put down Sketch Dimension, then double-click the 20 mm value, type 10 mm and press Enter.";
+  await f.tick(1000);
+  assert.equal(f.get("status").textContent,problem);
+  problem = "";
+  await f.tick(1000);
+  assert.notEqual(f.phase(),"task");
+});
+
 test("a click demonstration can aim at a circle's outline instead of the middle", async () => {
   const {page,cad} = startPage();
   const circle = {sketch:"S2",curve:"c3"};
