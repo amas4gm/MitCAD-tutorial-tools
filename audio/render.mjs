@@ -8,10 +8,12 @@ import { inside, physical, readProject, checkedFile } from "./project.mjs";
 import { pack } from "./banks.mjs";
 
 const help = `Usage: node audio/render.mjs --course <course-root> --cache <external-model-cache> --out <external-work-directory>
-  [--lesson <id>] [--script <course-relative JSON>] [--ffmpeg <executable>] [--download] [--pack]
+  [--lesson <id>] [--script <course-relative JSON>] [--ffmpeg <executable>] [--download] [--pack] [--rerender]
 Read tutorial-tools.json for the lesson id; read tools/narration/script.json for utterances.
 The first model fetch needs --download. Without it, use cached models offline. Add --pack after listening
-to update the lesson's eight audio banks and the release manifest beside its narration script.`;
+to update the lesson's eight audio banks and the release manifest beside its narration script.
+A clip whose text is unchanged keeps the committed recording from the course's last commit, so only new or
+edited text is voiced and the Git diff names only those clips, on any machine. --rerender voices every clip.`;
 const { values } = parseArgs({
   options: {
     course: { type: "string" },
@@ -22,6 +24,7 @@ const { values } = parseArgs({
     ffmpeg: { type: "string", default: "ffmpeg" },
     download: { type: "boolean", default: false },
     pack: { type: "boolean", default: false },
+    rerender: { type: "boolean", default: false },
     help: { type: "boolean", short: "h" },
   },
 });
@@ -142,10 +145,57 @@ const engine = {
   speed,
   assets,
 };
+// The released clips: the course's committed manifest and banks. Reusing them
+// keeps unchanged narration byte-for-byte, however this machine's Node or
+// FFmpeg differ from the machine that voiced the release.
+function released() {
+  if (values.rerender) return new Map();
+  const git = (...args) => spawnSync("git", ["-C", project.root, ...args], { encoding: "utf8", windowsHide: true, maxBuffer: 1 << 30 });
+  const show = (file) => {
+    const run = git("show", "HEAD:" + relative(project.root, file).split(/[/\\]/).join("/"));
+    return run.status === 0 ? run.stdout : null;
+  };
+  const prior = show(join(dirname(scriptFile), "release-manifest.json"));
+  if (!prior) return new Map();
+  const manifest = JSON.parse(prior);
+  const voiceKeys = ["package", "version", "model", "modelRevision", "voice", "dtype", "speed"];
+  if (!manifest.engine || voiceKeys.some((key) => manifest.engine[key] !== engine[key]) ||
+      JSON.stringify(manifest.engine.assets) !== JSON.stringify(engine.assets) ||
+      manifest.encoding?.codec !== rules.codec || manifest.encoding?.quality !== rules.quality ||
+      manifest.encoding?.rate !== rules.rate) {
+    console.log("The committed narration used another voice or encoding; voicing every clip.");
+    return new Map();
+  }
+  const bytes = new Map();
+  for (let i = 0; i < 8; i++) {
+    const bank = show(join(project.banks, "voices-" + i + ".js"))?.trimEnd();
+    const start = "Object.assign(window.lessonRecordings ??= {}, ";
+    if (!bank?.startsWith(start) || !bank.endsWith(");")) continue;
+    for (const [path, data] of Object.entries(JSON.parse(bank.slice(start.length, -2)))) bytes.set(path, Buffer.from(data, "base64"));
+  }
+  const kept = new Map();
+  for (const clip of manifest.clips) {
+    const audio = bytes.get(clip.path);
+    if (audio && sha(audio) === clip.sha256) kept.set(clip.path, { clip, audio,
+      renderedWith: clip.renderedWith || { node: manifest.engine.node, ffmpegVersion: manifest.encoding.ffmpegVersion } });
+  }
+  return kept;
+}
+const keep = released();
+let voiced = 0;
 const recordings = join(work, "recordings");
 const result = [];
 for (const [i, clip] of script.entries()) {
   const chunks = splitText(clip.text);
+  const previous = keep.get(clip.path);
+  if (previous && previous.clip.text === clip.text) {
+    writeAtomic(checkedFile(recordings, clip.path), previous.audio);
+    const { sha256, seconds, chunks: count, renderKey } = previous.clip;
+    result.push({ ...clip, sha256, seconds, chunks: count, renderKey, renderedWith: previous.renderedWith });
+    console.log(i + 1 + "/" + script.length + " " + clip.path + " kept from the last commit");
+    continue;
+  }
+  voiced++;
   const key = sha(JSON.stringify({ text: clip.text, chunks, engine, rules, ffmpegVersion }));
   const folder = checkedFile(work, join("chunks", clip.path.slice(0, -4), key));
   const receipt = join(folder, "encoded.json"),
@@ -250,6 +300,7 @@ if (values.pack) {
     throw Error("Script changed during rendering; rerun to build the edited clips.");
   pack(project, recordings, data);
 }
+console.log(voiced + " clips voiced, " + (result.length - voiced) + " kept from the last commit.");
 console.log(
   "Verified " + result.length + " recordings" + (values.pack ? " and packed the lesson." : "."),
 );

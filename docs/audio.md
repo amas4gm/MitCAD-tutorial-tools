@@ -41,7 +41,7 @@ ffmpeg -hide_banner -encoders 2>&1 | Select-String libvorbis
 node ../MitCAD-tutorial-tools/audio/render.mjs --course . --cache ../voice-cache --out ../my-course-render --download
 ```
 
-`npm.cmd ci` installs the versions in the toolkit lockfile, including `kokoro-js@1.2.1`. For a clean installation without a lockfile, the corresponding direct dependencies are `npm.cmd install --save-exact kokoro-js@1.2.1 @huggingface/transformers@3.8.1` in the toolkit's `audio` directory. Optional `--ffmpeg "C:\path to\ffmpeg.exe"` supplies a specific FFmpeg executable. Keep the model cache and render directory outside both repositories. Use a separate render directory for each lesson.
+`npm.cmd ci` installs the versions in the toolkit lockfile, including `kokoro-js@1.2.1`. For a clean installation without a lockfile, the corresponding direct dependencies are `npm.cmd install --save-exact kokoro-js@1.2.1 @huggingface/transformers@3.8.1` in the toolkit's `audio` directory. Optional `--ffmpeg "C:\path to\ffmpeg.exe"` supplies a specific FFmpeg executable. Keep the model cache and render directory outside both repositories. Use one render directory per lesson and reuse it for every render of that lesson: a new directory starts with no cached chunks.
 
 The first render downloads the ONNX model and tokenizer and checks their digests against the toolkit's model lock. Later runs use the local cache. The renderer uses the CPU, stock `af_heart` voice, 8-bit `q8` weights, and speaking rate 1. A 13-word independent test produced 4.05 seconds of speech in 3.4–3.6 seconds of elapsed time, including model loading and Vorbis encoding. Throughput varies with CPU and text length.
 
@@ -52,6 +52,12 @@ node ../MitCAD-tutorial-tools/audio/render.mjs --course . --cache ../voice-cache
 ```
 
 The render directory contains checksummed WAV chunks, encoded clips and `release-manifest.json`. Packing writes the same manifest alongside the course's narration script and generates eight `voices-*.js` banks in `tutorials/<id>/audio`. Each clip records its text, source, duration, SHA-256 and render key. The manifest also records the model and voice fingerprints, npm package version, tokenizer assets, FFmpeg version, script checksum and encoder settings. A clean repeat on the tested desktop produced byte-identical Ogg audio. Match tool versions and compare hashes when reproducing a release on another machine.
+
+### Voice only what changed
+
+A whole-course render takes many minutes and rewrites every clip, so never do one for a small script change. The renderer keeps each clip whose text is unchanged from the course's last commit: it copies the committed recording out of the committed banks instead of voicing it, and the manifest records the Node and FFmpeg versions that voiced it (`renderedWith`). Only new and edited clips are voiced, the run ends with `N clips voiced, M kept from the last commit`, and the Git diff of the banks and manifest names only those clips. This holds on any machine, even though another Node or FFmpeg version encodes the same speech to different bytes.
+
+Before packing, check that summary line: the voiced count should equal the clips you added or edited. If it is far larger, stop and find out why (an uncommitted script reformatting, a changed voice or model, or `--rerender`). Commit the course's narration before rendering the next change, because only committed clips are kept. `--rerender` voices every clip again; use it only when the voice, model or encoding changes on purpose.
 
 The starter page begins with an empty audio block, so a text-only lesson opens without requesting recordings. Both `render.mjs --pack` and `banks.mjs pack` fill this block with eight deferred script tags. The banks load before the shell builds the introduction and replay controls. Commit the updated entry page with the banks and manifest.
 
