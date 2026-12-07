@@ -137,7 +137,8 @@ An authoring agent can play most of a course through computer access, but some i
 
 - Use the preview window `bin/preview-windows.ps1` launched, not the learner's own MITCAD. Opening MITCAD by name starts an ordinary copy with the user's profile. If the desktop shell comes to the front, click the preview window's title bar to bring it back.
 - The preview runs the commit it was launched from. After changing the runtime or syncing a course, launch a new preview to test the change.
-- Computer-access tools have no middle-button drag, and Windows ignores input synthesized from the agent's own shell. In the default mouse scheme, Shift with the scroll wheel pans, and dragging the view cube orbits; both complete navigation steps. For a real middle-button drag, ask a person with a mouse.
+- Computer-access tools have no middle-button drag, and a middle-drag sent with `SendInput` from a script did not reach MITCAD 0.83 (the log showed nothing). Dragging the view cube with the left button orbits and completes an orbit step. Shift with the scroll wheel zooms; because a wheel zoom moves toward the pointer, MITCAD 0.83 also counts it as a pan, so a pan step done that way is a workaround, not a real pan test. For a real middle-button drag, ask a person with a mouse.
+- Keyboard focus stays in the lesson pane after any click there (Continue, Show the input). Digits typed then run the standard-view shortcuts (1–7) instead of reaching a drawing tool's value box: the log shows `View left` and the sketch turns edge-on. Check the log after every typed step.
 - A touchpad path needs a real touchpad: scroll events from the agent are not touchpad gestures.
 - The preview log has a `Guide: step …` line for each guide event. Use it to confirm what MITCAD accepted, refused or held.
 - On each action step, press **Show the input** and switch devices once with the header switch.
