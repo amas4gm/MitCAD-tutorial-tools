@@ -504,8 +504,8 @@ test("an orbit with no touchpad gesture is taught with the orientation cube", as
   const step = {id:"orbit",text:"Orbit.",target:{view:true},done:{navigate:"orbit"},navigate:"orbit"};
   const pad = await f.page.LessonHints.prepare(f.cad,step,"trackpad");
   assert.equal(pad.unavailable,undefined);
-  assert.match(pad.instruction,/orientation cube.*press the touchpad and drag/);
-  assert.ok(pad.demo);
+  assert.match(pad.instruction,/orientation cube.*not at the model.*press the touchpad and drag/);
+  assert.ok(pad.demo.frames.every(frame => frame.at[0] === 1 && frame.at[1] === 0 && frame.offset[0] < -60),"drawn at the cube, not mid-view");
   const mouse = await f.page.LessonHints.prepare(f.cad,step,"mouse");
   assert.match(mouse.instruction,/Shift/);
 });

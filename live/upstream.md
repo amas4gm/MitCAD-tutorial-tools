@@ -45,6 +45,8 @@ These are all closed as released in 0.85.0, and the toolkit uses them: the theme
 
 ### Not filed yet
 
+- **A guide target for the orientation cube and its Pan and Zoom buttons.** In 0.85.0 a navigation step can only target the view, so a demonstration of "drag the orientation cube" is drawn mid-view, where the same drag over the model makes a selection box. The toolkit places it by a measured offset from the view's corner, which drifts with Cube Size and the layout. A target such as `{view_control:"orientation_cube"}` (`"pan"`, `"zoom"`) would outline the control and place the demonstration on it.
+
 - **Undo for the learner.** A page can't run Undo, so a "take that back for me" button isn't possible; the learner must press Undo. Worth requesting if courses need it.
 - **Let a step keep Esc from discarding a drawing tool's point.** Pages can only recover after the fact (`lostInput`). A step option to hold Esc while the point is needed would be simpler for beginners.
 - **Typed values go to view shortcuts while the lesson pane has the keyboard.** In 0.83.0, while a drawing tool shows its value box (a `field` step), digits typed after a click in the lesson pane run the standard-view shortcuts 1–7 instead of filling the box, and the sketch turns edge-on. The value box should take digits while it shows, or a page should be able to hand the keyboard back to the view. Until then, a course can't rely on typing into a drawing tool's value box.
