@@ -210,8 +210,10 @@ test("a value step allows Undo and Delete and says at once when a wrong number w
       test:"diameter",pollTest:true,button:"Check diameter",reviewPause:undefined});
     course.check = async () => problem;
   });
+  const shortcut = f.cad.shortcut;
+  f.cad.shortcut = async command => { if (command === "sketch.remove") throw new Error("MitCad has no command " + command); return shortcut(command); };
   await f.click("start-mouse"); await f.click("confirm");
-  assert.deepEqual([...f.guides.at(-1).allow],["edit.undo","edit.redo","sketch.delete","sketch.remove"]);
+  assert.deepEqual([...f.guides.at(-1).allow],["edit.undo","edit.redo","sketch.delete"]);
   await f.tick(1000);
   assert.equal(f.get("status").textContent,"","the starting problem is the instruction, not an error");
   problem = "The diameter is 20 mm. Press Esc to put down Sketch Dimension, then double-click the 20 mm value, type 10 mm and press Enter.";
