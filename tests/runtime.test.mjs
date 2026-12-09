@@ -224,6 +224,26 @@ test("a value step allows Undo and Delete and says at once when a wrong number w
   assert.notEqual(f.phase(),"task");
 });
 
+test("a value typed while the box step was shown completes the value step or is named at once", async () => {
+  let problem = "Give the side 30 mm.";
+  const f = startPage(course => {
+    Object.assign(course.steps[1],{id:"label",text:"Place the label.",target:{view:true},done:null,button:"I see the box",review:"A box opened.",reviewPause:undefined});
+    course.steps.push({id:"value",chapter:"Find the design",title:"Value",text:"Type 30 mm and press Enter.",review:"Set.",
+      target:{view:true},done:null,test:"side",pollTest:true,button:"Check"});
+    course.check = async () => problem;
+  });
+  await f.click("start-mouse"); await f.click("confirm");
+  problem = "A side is 45 mm. Press Esc to put down Sketch Dimension, then double-click the 45 mm value, type 30 mm and press Enter.";
+  await f.click("confirm"); await flush();
+  await f.tick(5000);
+  await f.click("next"); await flush(); await flush();
+  assert.equal(f.page.TutorialRuntime.state().index,2);
+  assert.equal(f.get("status").textContent,problem,"a wrong number typed early is named at once");
+  problem = "";
+  await f.tick(1000);
+  assert.notEqual(f.phase(),"task","fixed: the step completes");
+});
+
 test("a panel setup step lists the values, holds OK and releases it once they all match", async () => {
   const f = startPage(course => {
     Object.assign(course.steps[1],{id:"make-cube",text:"Set up Extrude, then click OK.",target:{panel_button:"ok"},
