@@ -109,7 +109,7 @@ function makeCourse(root,id,title) {
   const folder = checkFolder(root,id);
   if (existsSync(root) && readdirSync(root).some(name=>name!==".git")) throw Error("Choose a new or empty course directory.");
   mkdirSync(folder,{recursive:true});
-  const manifest = {id,title,language:"en",version:"0.1.0",min_mitcad:"0.78.0",license:"CC0-1.0",level:"beginner",start:"index.html"};
+  const manifest = {id,title,language:"en",version:"0.1.0",min_mitcad:"0.85.0",license:"CC0-1.0",level:"beginner",start:"index.html"};
   write(join(root,"mitcad-tutorials.json"),json({format:"mitcad-tutorials",version:1,name:title,description:"A guided MITCAD lesson."}));
   write(join(root,".gitattributes"),"tutorials/*/runtime/** text eol=lf\n");
   write(join(root,".gitignore"),".agents/skills/author-mitcad-tutorials\n");

@@ -30,11 +30,12 @@ The public tracker search covered tutorial, guide, chat, learner questions, MCP 
 
 ## Tutorial page requests
 
-### Tell tutorial pages which theme MITCAD is using
 
-Filed as [mitcad#1306](https://github.com/mitcad/Mitcad/issues/1306). As of 0.83.0, `mitcad.state()` has no theme and there is no theme event, so tutorial pages can't follow MITCAD's light or dark theme. The toolkit's dark theme waits for this request. [Toolkit plan](https://github.com/amas4gm/MitCAD-tutorial-tools/issues/1)
+### Shipped in MITCAD 0.85.0
 
-### Filed on 7 December 2026
+These are all closed as released in 0.85.0, and the toolkit uses them: the theme ([mitcad#1306](https://github.com/mitcad/Mitcad/issues/1306), `state().theme`), the Pan and Zoom buttons beside the orientation cube ([mitcad#1307](https://github.com/mitcad/Mitcad/issues/1307)), a panel field scrolled into view and no outline on the timeline ([mitcad#1314](https://github.com/mitcad/Mitcad/issues/1314)), the eye held on a Browser-row step ([mitcad#1315](https://github.com/mitcad/Mitcad/issues/1315)), and the open panel's values, the held OK and the OK target ([mitcad#1316](https://github.com/mitcad/Mitcad/issues/1316)). Touchpad pan in the default scheme on Windows and Linux came with #1307; [mitcad#1312](https://github.com/mitcad/Mitcad/issues/1312) is still open.
+
+### Filed on 7 December 2026 (now shipped)
 
 - **A scrolled-away panel field is outlined at the timeline:** [mitcad#1314](https://github.com/mitcad/Mitcad/issues/1314). In 0.83.0, a step whose target is `{input:"operation"}` while Operation is scrolled out of the Extrude panel logs `Guide: step base-op target at 174,750 1076x34` (the timeline strip) and outlines the timeline; after scrolling it logs the field's own rectangle. The docs say a target that is not shown hides the outline and demonstration.
 - **The eye icon on a Browser-row target is not held:** [mitcad#1315](https://github.com/mitcad/Mitcad/issues/1315). In 0.83.0, during a step whose target is `{browser:"Body1"}` and whose done is a pick of that body, a click on the row's eye icon runs (`Eye click Root/Component1:1/Bodies/Body1 (press)`, then `Bodies shown: none`) and hides the body instead of selecting it. The step targets the row's selection, so the eye could be held like other off-target clicks. The toolkit now detects a hidden body and advises.

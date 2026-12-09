@@ -25,8 +25,9 @@ function startPage(configure = () => {}) {
     assert.ok(elements.has(id), "missing control " + id);
     return elements.get(id);
   };
+  const documentElement = {style:{}, classList:{toggle(name,on) { documentElement[name] = Boolean(on); }}};
   const document = {
-    hidden:false, getElementById:get, createElement:element,
+    hidden:false, getElementById:get, createElement:element, documentElement,
     body:{ insertAdjacentHTML(_position,markup) {
       for (const tag of markup.matchAll(/<[^<>]*\bid="([^"]+)"[^<>]*>/g)) {
         elements.set(tag[1], {...element(), hidden:/\bhidden\b/.test(tag[0]),checked:/\bchecked\b/.test(tag[0])});
@@ -219,6 +220,57 @@ test("a value step allows Undo and Delete and says at once when a wrong number w
   problem = "";
   await f.tick(1000);
   assert.notEqual(f.phase(),"task");
+});
+
+test("a panel setup step lists the values, holds OK and releases it once they all match", async () => {
+  const f = startPage(course => {
+    Object.assign(course.steps[1],{id:"make-cube",text:"Set up Extrude, then click OK.",target:{panel_button:"ok"},
+      done:{command:"solid.extrude"},reviewPause:undefined,
+      panelSetup:{command:"solid.extrude",inputs:[
+        {key:"profiles",value:1,label:"Profiles",shows:"the square"},
+        {key:"distance",value:"30 mm",label:"Distance"},
+        {key:"operation",value:"new_body",label:"Operation",shows:"New Body"}]}});
+  });
+  let released = 0;
+  f.cad.releaseHold = async () => { released++; };
+  await f.click("start-mouse"); await f.click("confirm");
+  assert.equal(f.guides.at(-1).holdCommit,true);
+  assert.deepEqual({...f.guides.at(-1).target},{panel_button:"ok"});
+  f.state.panel = {command:"solid.extrude",inputs:{profiles:1,distance:"12.5 mm",operation:"join"}};
+  await f.tick(500);
+  const items = f.get("setup").children;
+  assert.equal(f.get("setup").hidden,false);
+  assert.deepEqual(items.map(li => li.className),["done","",""]);
+  assert.equal(items[2].textContent,"Operation: New Body");
+  f.notify({event:"commit_held",command:"solid.extrude",attempt:1,panel:f.state.panel});
+  assert.match(f.get("status").textContent,/OK waits.*Distance: 30 mm, Operation: New Body/);
+  assert.equal(released,0);
+  f.state.panel = {command:"solid.extrude",inputs:{profiles:1,distance:"30.000 mm",operation:"new_body"}};
+  await f.tick(500);
+  assert.equal(released,1);
+  assert.equal(f.get("status").textContent,"Everything is set. Click OK.");
+  await f.tick(500);
+  assert.equal(released,1,"released once");
+});
+
+test("the page follows MITCAD's theme", async () => {
+  const f = startPage();
+  const root = f.document.documentElement;
+  f.state.theme = "dark";
+  await f.click("start-mouse"); await f.click("confirm");
+  await flush();
+  assert.equal(root.dark,true);
+  f.state.theme = "light";
+  await f.click("use-trackpad"); await flush(); // Shows the step again.
+  assert.equal(root.dark,false);
+});
+
+test("a pan with no touchpad gesture is taught with the Pan button", async () => {
+  const f = startPage();
+  f.cad.navigation = async () => ({platform:"windows",mouse:{pan:[{device:"mouse",input:"middle",modifiers:[]}]},trackpad:{pan:[]}});
+  const pad = await f.page.LessonHints.prepare(f.cad,{id:"pan",text:"Pan.",target:{view:true},done:{navigate:"pan"},navigate:"pan"},"trackpad");
+  assert.equal(pad.unavailable,undefined);
+  assert.match(pad.instruction,/Pan button.*orientation cube/);
 });
 
 test("a click demonstration can aim at a circle's outline instead of the middle", async () => {

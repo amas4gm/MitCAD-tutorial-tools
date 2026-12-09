@@ -36,8 +36,8 @@ Agents: go through this list yourself before you hand a tutorial over, and put t
 - [ ] On a Browser step, and on a sketch or panel step, clicking a body's eye icon hides it and the lesson says to click the eye again; showing it clears the advice.
 - [ ] Each sketched feature is located by dimensions from real references, and the checks verify its position, not only that the sketch is fully defined.
 - [ ] Every 3D operation starts from an angled view; no extrude or cut is watched from a flat sketch view.
-- [ ] Each panel commit step outlines nothing misleading: no field is outlined when the instruction is to click OK, and the callout doesn't cover OK.
-- [ ] With MITCAD's window at its smallest supported size, each panel step's field is either in view or the instruction says to scroll the panel to it, and the outline is on that field, not elsewhere.
+- [ ] Each command panel is set up in one `panelSetup` step: the checklist ticks as values are entered, OK is held with a message until all match, and the outline is on OK.
+- [ ] With MITCAD's window at its smallest supported size, each panel step's field is scrolled into view by MITCAD, and the outline is on that field, not elsewhere.
 - [ ] At the narrowest pane, the header stays on one row: the title, then the device switch, Replay and Sound on the right, each icon the same size and each showing a hint when you point to it.
 - [ ] The mouse and touchpad icons in the header are recognizable (a mouse; a touchpad with its two buttons along the bottom) and show a hint when you point to them, switching works on any screen, and an action step's instruction and demonstration change with it.
 - [ ] With a touchpad in a mouse navigation scheme, each navigation step either teaches a way that works (the orientation cube for orbit) or offers Skip only when nothing counts.
@@ -56,4 +56,4 @@ Agents: go through this list yourself before you hand a tutorial over, and put t
 - [ ] The tutorial uses the shared look. Any course styling is listed in the review notes with its reason (see [Visual style](style.md#visual-style)).
 - [ ] The highlight and the callout don't cover what you need to see, in both a wide and a narrow MITCAD window.
 - [ ] Images read well and have no transparent background.
-- [ ] Once MITCAD supports it: the tutorial looks right in both the light and the dark theme.
+- [ ] The tutorial looks right in both MITCAD themes: switch Preferences › Display › Theme and show the next step.
