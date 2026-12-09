@@ -273,6 +273,16 @@ test("a panel setup step lists the values, holds OK and releases it once they al
   assert.equal(f.get("status").textContent,"Everything is set. Click OK.");
   await f.tick(500);
   assert.equal(released,1,"released once");
+  // Flip out of the body: MITCAD itself turns the operation into Join.
+  const started = f.guides.length;
+  f.state.panel = {command:"solid.extrude",inputs:{profiles:1,distance:"30 mm",operation:"join"}};
+  await f.tick(500);
+  assert.equal(f.guides.length,started+1,"the step starts again, holding OK again");
+  assert.equal(f.guides.at(-1).holdCommit,true);
+  assert.match(f.get("status").textContent,/OK waits again.*Operation: New Body/);
+  f.state.panel = {command:"solid.extrude",inputs:{profiles:1,distance:"30 mm",operation:"new_body"}};
+  await f.tick(500);
+  assert.equal(released,2,"released again once it matches");
 });
 
 test("the page follows MITCAD's theme", async () => {

@@ -36,7 +36,7 @@ Agents: go through this list yourself before you hand a tutorial over, and put t
 - [ ] On a Browser step, and on a sketch or panel step, clicking a body's eye icon hides it and the lesson says to click the eye again; showing it clears the advice.
 - [ ] Each sketched feature is located by dimensions from real references, and the checks verify its position, not only that the sketch is fully defined.
 - [ ] Every 3D operation starts from an angled view; no extrude or cut is watched from a flat sketch view.
-- [ ] Each command panel is set up in one `panelSetup` step: the checklist ticks as values are entered, OK is held with a message until all match, and the outline is on OK.
+- [ ] Each command panel is set up in one `panelSetup` step: the checklist ticks as values are entered, OK is held with a message until all match, and the outline is on OK. Change a matching panel (Flip in Extrude): OK is held again. Commit a wrong feature (the direction): the lesson guides Undo and reopens the panel.
 - [ ] With MITCAD's window at its smallest supported size, each panel step's field is scrolled into view by MITCAD, and the outline is on that field, not elsewhere.
 - [ ] At the narrowest pane, the header stays on one row: the title, then the device switch, Replay and Sound on the right, each icon the same size and each showing a hint when you point to it.
 - [ ] The mouse and touchpad icons in the header are recognizable (a mouse; a touchpad with its two buttons along the bottom) and show a hint when you point to them, switching works on any screen, and an action step's instruction and demonstration change with it.
