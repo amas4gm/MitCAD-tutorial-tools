@@ -45,6 +45,8 @@ These are all closed as released in 0.85.0, and the toolkit uses them: the theme
 
 ### Not filed yet
 
+- **The UI freezes (one core at 100 %) over the cube in Front view (0.85.0, Windows, touchpad).** Twice on 2026-12-09 in Intro to CAD 01, after Front View (orthographic, looking at a 30 mm cube's front face): once during the review pause, and once with Sketch waiting for a face, as the pointer moved onto the front face to pick it. The hang watchdog logs `UI not responding` (last action `view.front`, then `sketch.create`) and nothing more; no hang report is written. The same steps passed in another session minutes earlier, so it is intermittent. Attach a Task Manager dump of the frozen mitcad.exe.
+
 - **A guide target for the orientation cube and its Pan and Zoom buttons.** In 0.85.0 a navigation step can only target the view, so a demonstration of "drag the orientation cube" is drawn mid-view, where the same drag over the model makes a selection box. The toolkit places it by a measured offset from the view's corner, which drifts with Cube Size and the layout. A target such as `{view_control:"orientation_cube"}` (`"pan"`, `"zoom"`) would outline the control and place the demonstration on it.
 
 - **Undo for the learner.** A page can't run Undo, so a "take that back for me" button isn't possible; the learner must press Undo. Worth requesting if courses need it.
