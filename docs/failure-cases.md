@@ -6,11 +6,15 @@ For each step record what the learner can see, at least two ways to miss the goa
 
 ## Before the first click
 
+* Check the first screen of the task before using the wheel or programmatically scrolling to a button. A test harness that scrolls the button into view can conceal an unreachable-looking recovery. At step 14 a misplaced keystroke turned the part sideways and the button to recover was below the fold. The shared shell now puts **No box? Try again** beside the task heading and offers **More ↓** and **Top ↑** in the progress row when the task overflows. Try both at the smallest supported size.
+
 * At 1280 × 800 the welcome image filled the visible pane. Clicking the image and pressing Enter did nothing. Provide a visible route to the start controls above large images. Use the shared start shortcut. Confirm that a learner can find both choices without knowing what a scrollbar means.
 * Click an adjacent tool, an empty area, a menu entry and an already selected tab. Close the menu before confirming. Check which tab is actually active. If the instruction changes, clear the previous hint. Test a double click and keyboard activation.
 * Switch input devices in the middle of a step. Check the instruction, demonstration and what the guide accepts. A mouse wheel test does not establish touchpad behavior. For navigation, watch the action MITCAD logged. The native UI test driver can send a middle-button drag even when a desktop controller cannot.
 
 ## Drawing and selection
+
+**Steps 3–4 can affect step 14.** Reopen the workspace menu during Design confirmation. Esc can confirm the current workspace while the popup stays visible into the sketch. In one run typing 30 and pressing Enter closed the popup, leaving the width editor showing 40. Try this with Design already selected. After advancing, explicitly close any remaining menu. If the number did not change, click the editable number, select its contents and type again. A screenshot of the model alone misses this failure. Include the menu and editor in the window recording.
 
 When starting at a checkpoint, show the Zoom input, switch to touchpad and immediately back to mouse. The guide reported “Too many calls” (20 per second). Reuse placement and progress on a device switch. Combine rapid switches, update the last device and discard a queued refresh if the learner has advanced. Repeat the test without a polling observer.
 

@@ -24,9 +24,35 @@
     el("start-mouse").scrollIntoView({block:"center"});
     el("start-mouse").focus({preventScroll:true});
   };
+  // Small panes can hide every action under the task. Do not assume a
+  // learner knows which pane to scroll, or how to use a wheel.
+  const more = el("more-task");
+  function updateScrollControl() {
+    const page = document.scrollingElement;
+    if (!page) return;
+    const end = page.scrollHeight - page.clientHeight;
+    more.hidden = el("task").hidden || end <= 2;
+    const text = page.scrollTop >= end - 2 ? "Top ↑" : "More ↓";
+    if (more.textContent !== text) more.textContent = text;
+  }
+  more.onclick = () => {
+    const page = document.scrollingElement;
+    if (!page) return;
+    page.scrollTop = page.scrollTop >= page.scrollHeight - page.clientHeight - 2
+      ? 0 : Math.min(page.scrollHeight-page.clientHeight,page.scrollTop + Math.max(1,page.clientHeight * .75));
+    updateScrollControl();
+  };
+  if (window.ResizeObserver) {
+    // Changing the button can change the height we are observing. Make
+    // that change outside the observer's current layout pass.
+    new ResizeObserver(() => requestAnimationFrame(updateScrollControl)).observe(document.body);
+    window.addEventListener("resize",updateScrollControl);
+    window.addEventListener("scroll",updateScrollControl,{passive:true});
+  }
 
   function panel(name) {
     for (const id of ["welcome", "task", "review", "complete"]) el(id).hidden = id !== name;
+    updateScrollControl();
   }
   // Lesson text marks glossary words (runtime/glossary.js) where available.
   function fillText(element, text) {

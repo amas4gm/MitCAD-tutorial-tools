@@ -72,6 +72,8 @@ Esc inside a drawing tool takes back its point in progress, and a second Esc end
 
 ## Recover at the action that failed
 
+The progress row offers **More ↓** when the task extends below the pane. Each click scrolls three quarters of a page so the learner keeps some context. At the bottom **Top ↑** returns to the start. A measurement retry goes next to the task heading. Keep its label short enough to fit beside “Your task”.
+
 Read [the failure cases](failure-cases.md) and run `recoveryProblems(lesson.steps)` on the result of merging all options. Place `tip` on the step for a short cue shown before the task, for example where to scroll or an alternative label position. The cue supplements the task. It does not replace its narration.
 
 * **Plane picker.** Use `lostInput:{cancelledStep:"start-square"}` on a plane pick. Two idle samples return to the step opening Create Sketch if Esc closed the picker. Check the resulting sketch orientation separately.

@@ -91,6 +91,24 @@ function startPage(configure = () => {}) {
     phase:() => page.TutorialRuntime.state().phase, notify:event => listener(event)};
 }
 
+test("a learner can reach actions below a short pane and get back without a wheel",async () => {
+  const f = startPage();
+  const page = {scrollHeight:480,clientHeight:200,scrollTop:0};
+  f.document.scrollingElement = page;
+  await f.click("start-mouse");
+  assert.equal(f.get("more-task").hidden,false);
+  await f.click("more-task");
+  assert.equal(page.scrollTop,150);
+  await f.click("more-task");
+  assert.equal(page.scrollTop,280);
+  assert.match(f.get("more-task").textContent,/Top/);
+  await f.click("more-task");
+  assert.equal(page.scrollTop,0);
+  page.scrollHeight=200;
+  await f.click("confirm");
+  assert.equal(f.get("more-task").hidden,true);
+});
+
 test("the text-only starter holds its reading screen and completes on native Fit", async () => {
   const f = startPage();
   await f.click("start-trackpad");

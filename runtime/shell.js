@@ -59,12 +59,17 @@
     </section>
 
     <section id="task" class="lesson-panel" hidden aria-labelledby="heading">
-      <div class="lesson-progress"><span id="chapter"></span><span id="count"></span></div>
+      <div class="lesson-progress"><span id="chapter"></span>
+        <button id="more-task" class="secondary" type="button" hidden>More ↓</button>
+        <span id="count"></span></div>
       <progress id="progress" max="1" value="0" aria-label="Lesson progress"></progress>
       <h2 id="heading" tabindex="-1"></h2>
       <p id="concept"></p>
       <div id="task-box" class="task-box">
-        <p class="task-label">Your task</p>
+        <div class="task-tools">
+          <p class="task-label">Your task</p>
+          <button id="repeat-input" class="secondary" type="button" hidden>Place the label again</button>
+        </div>
         <p id="instruction"></p>
         <div id="keys" class="key-row"></div>
         <ul id="setup" class="setup-list" hidden></ul>
@@ -73,7 +78,6 @@
         <button id="confirm" class="primary" type="button" hidden>Confirm step</button>
         <button id="show-input" class="secondary" type="button" hidden>Show the input</button>
         <button id="resume" class="secondary" type="button" hidden>Show this step again</button>
-        <button id="repeat-input" class="secondary" type="button" hidden>Place the label again</button>
       </div>
       <div id="review-countdown" hidden>
         <p role="status" aria-atomic="true">Good! Opening overview in <span id="seconds-left"></span></p>
