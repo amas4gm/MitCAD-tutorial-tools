@@ -1,5 +1,7 @@
 # Test a tutorial in MITCAD
 
+Turn the [failure cases](failure-cases.md) into a test plan for each step. Exercise controls before and after a hold, verify repair without losing earlier work and check the finished solid. Run the whole path from an empty design as well as from the checkpoints. Save recordings with step numbers and separate what the driver observed, what a fixture simulated and what still needs a person or device.
+
 A browser preview can help with typography and narrow layouts. Run the course inside MITCAD to check native controls, active input bindings, guide holds, model changes and audio playback from the installed package.
 
 ## Start a course on Linux

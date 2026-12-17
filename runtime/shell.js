@@ -33,6 +33,7 @@
     <section id="welcome" class="lesson-panel presentation" aria-labelledby="welcome-title">
       <p class="eyebrow">Getting started</p>
       <h1 id="welcome-title">${escape(intro.title || course.title)}</h1>
+      <button id="find-start" class="primary" type="button">Choose a mouse or touchpad to start ↓</button>
       ${intro.image ? `<img class="result-image" src="${escape(intro.image.src)}" alt="${escape(intro.image.alt)}" width="${Number(intro.image.width) || 480}" height="${Number(intro.image.height) || 320}">` : ""}
       ${intro.lead ? `<p class="lead">${rich(intro.lead)}</p>` : ""}
       ${(intro.sections || []).map(section => (section.heading ? `<h2>${escape(section.heading)}</h2>` : "") + `<p>${rich(section.text)}</p>`).join("")}
@@ -72,6 +73,7 @@
         <button id="confirm" class="primary" type="button" hidden>Confirm step</button>
         <button id="show-input" class="secondary" type="button" hidden>Show the input</button>
         <button id="resume" class="secondary" type="button" hidden>Show this step again</button>
+        <button id="repeat-input" class="secondary" type="button" hidden>Place the label again</button>
       </div>
       <div id="review-countdown" hidden>
         <p role="status" aria-atomic="true">Good! Opening overview in <span id="seconds-left"></span></p>

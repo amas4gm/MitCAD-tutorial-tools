@@ -186,6 +186,16 @@ test("the learner can switch between mouse and touchpad at any point", async () 
   assert.equal(f.guides.length,shown + 1,"the action step is shown again");
   assert.match(f.guides.at(-1).text,/wheel/);
   assert.doesNotMatch(f.guides.at(-1).text,/pinch/);
+  const saves = f.progress.length;
+  await f.click("use-trackpad"); await f.click("use-mouse"); await f.click("use-trackpad");
+  assert.equal(f.guides.length,shown+1);
+  await f.tick(1100);
+  assert.equal(f.guides.length,shown+2);
+  assert.match(f.guides.at(-1).text,/pinch/);
+  assert.equal(f.progress.length,saves);
+  await f.click("use-mouse"); f.complete(f.guides.at(-1).id); await flush();
+  await f.tick(1100);
+  assert.equal(f.guides.length,shown+2,"a queued device switch must not reopen a completed step");
 });
 
 test("a navigation step leaves the camera free a moment before its review", async () => {
@@ -518,4 +528,110 @@ test("an orbit with no touchpad gesture is taught with the orientation cube", as
   assert.ok(pad.demo.frames.every(frame => frame.at[0] === 1 && frame.at[1] === 0 && frame.offset[0] < -60),"drawn at the cube, not mid-view");
   const mouse = await f.page.LessonHints.prepare(f.cad,step,"mouse");
   assert.match(mouse.instruction,/Shift/);
+});
+
+// Recorded regressions from Meet MITCAD, driven here with a mock bridge.
+// Native input and screenshots are still needed to check focus and picking.
+test("an uncommitted point cancels the tool without undoing the sketch",async () => {
+  for (const empty of [true,false]) {
+    const f = startPage(course => {
+      Object.assign(course.steps[1],{id:"rim",test:"circle",target:{view:true},done:{point:"grid"},
+        cancelIfEmpty:{id:"cancel",detect:async () => empty,reason:"Only a point.",instruction:"Press Esc.",returnTo:"viewport"},
+        undoOnFailure:{id:"undo",instruction:"Undo the circle.",returnTo:"viewport"}});
+      course.check = async () => "Invalid circle.";
+    });
+    f.state.mode="sketch";
+    await f.click("start-mouse"); await f.click("confirm");
+    f.complete("rim"); await flush();
+    assert.equal(f.phase(),"repair");
+    assert.deepEqual({...f.guides.at(-1).done},empty ? {tool_entered:"selection"} : {command:"edit.undo"});
+    f.complete("rim"); await flush();
+    assert.equal(f.phase(),"repair","late success for the original guide must not skip the repair");
+    f.complete(empty ? "cancel" : "undo"); await flush();
+    assert.equal(f.phase(),"reading");
+  }
+});
+
+test("another shape during a tool exit is caught even before the next poll",async () => {
+  const f = startPage(course => {
+    Object.assign(course.steps[1],{id:"stop",target:{view:true},done:null,exitSketchTool:true,
+      undoUnexpected:{id:"undo-extra",returnTo:"stop",instruction:"Use Undo.",detect:async () => "Extra circle."}});
+  });
+  f.state.mode="sketch";
+  await f.click("start-mouse");await f.click("confirm");
+  f.complete("stop");await flush();
+  assert.equal(f.guides.at(-1).id,"undo-extra");
+  assert.equal(f.phase(),"repair");
+  f.notify({step:"undo-extra",event:"step_left",reason:"escape"});
+  assert.equal(f.phase(),"repair-paused");
+  assert.equal(f.get("resume").hidden,false);
+  await f.click("resume");
+  assert.equal(f.phase(),"repair");
+  assert.equal(f.guides.at(-1).id,"undo-extra");
+});
+
+test("no box resets the tool and repairs the camera before the previous pick",async () => {
+  let existing = true;
+  const f = startPage(course => {
+    Object.assign(course.steps[1],{id:"value",target:{view:true},done:null,button:"Check",
+      repeatInput:{label:"No box?",destination:async () => existing ? null : "viewport",
+        view:{command:"view.top",text:"Run Top View."}}});
+  });
+  f.state.mode="sketch";
+  await f.click("start-mouse");await f.click("confirm");
+  await f.click("repeat-input");
+  assert.equal(f.phase(),"task");
+  assert.match(f.get("status").textContent,/Double-click/);
+  existing = false;
+  await f.click("repeat-input");
+  assert.equal(f.guides.at(-1).id,"reset-value");
+  f.complete("reset-value"); await flush();
+  assert.equal(f.guides.at(-1).done.command,"view.top");
+  assert.equal(f.guides.at(-1).navigation,true);
+  f.complete("face-value");await flush();
+  assert.equal(f.phase(),"reading");
+  assert.equal(f.get("repeat-input").hidden,true);
+});
+
+test("a cancelled measurement re-enters the required tool before asking for picks",async () => {
+  const f = startPage(course => {
+    Object.assign(course.steps[1],{id:"picks",target:{view:true},done:null,
+      requiresTool:{command:"sketch.dimension",text:"Choose Dimension."}});
+  });
+  f.state.tool="selection"; f.state.mode="sketch";
+  await f.click("start-mouse");await f.click("confirm");
+  assert.equal(f.guides.at(-1).done.tool_entered,"sketch.dimension");
+  f.state.tool="sketch.dimension";f.complete("restore-picks");await flush();
+  assert.equal(f.phase(),"task");
+  assert.equal(f.guides.at(-1).id,"picks");
+});
+
+test("a cancelled plane picker returns to Create Sketch only after idle persists",async () => {
+  const f = startPage(course => {
+    Object.assign(course.steps[1],{id:"plane",target:{view:true},done:{mode:"sketch"},
+      lostInput:{cancelledStep:"viewport"}});
+  });
+  f.state.mode="pick_plane";
+  await f.click("start-mouse"); await f.click("confirm");
+  await f.tick(650);
+  assert.equal(f.phase(),"task");
+  f.state.mode="idle"; await f.tick(300);
+  f.state.mode="sketch"; await f.tick(650);
+  assert.equal(f.phase(),"task");
+  f.state.mode="idle"; await f.tick(650);
+  assert.equal(f.phase(),"reading");
+  assert.match(f.get("status").textContent,/Create Sketch/);
+});
+
+test("a wrong panel commit discovered by the watcher guides Undo", async () => {
+  const f = startPage(course => {
+    Object.assign(course.steps[1],{id:"make",commitsPanel:true,
+      undoOnFailure:{id:"remove",returnTo:"viewport",instruction:"Undo the extrusion."}});
+    course.panelRecovery={inspectPanel:async () => null,
+      watchPanel:(_id,_api,_active,closed) => closed({kind:"invalid",message:"Taper changed the volume."})};
+  });
+  await f.click("start-mouse");await f.click("confirm");
+  assert.equal(f.phase(),"repair");
+  assert.equal(f.guides.at(-1).done.command,"edit.undo");
+  assert.match(f.get("status").textContent,/Taper/);
 });

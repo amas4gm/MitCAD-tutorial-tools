@@ -1,8 +1,12 @@
 # Teaching and interaction style
 
-Write for someone who can use a computer and may be opening a 3D application for the first time. Name the thing they will make, what they can already see, and what will change after their next action.
+Write for someone learning to use a computer as well as a 3D view. Name the thing they will make, what they can already see, and what will change after their next action.
+
+Before drafting, work through [the failure cases](failure-cases.md). Show where to point, which button to hold, when to release it and what moves. Distinguish pressing the wheel from rolling it. Say which pane to point into before scrolling. Keep a way to start above the fold. Tell the learner what to look for before typing and what to do if the box is missing. Explain how to get back when the part disappears. Pair color with location or shape, for example “inside the circle”. A confirmation alone cannot tell you what the learner did.
 
 ## Introduce, act, review
+
+At each transition ask what changed in the model. When the task teaches a reference, test the reference itself. A circle can already be halfway across a face before the learner adds any dimensions. A single selected profile can be the region outside the circle. Show what the learner can verify on screen and check the resulting feature.
 
 - Introduce a concept where the learner first needs it. “The 3D viewport is where you build and view your part.” A single **OK** is enough for this kind of explanation. A workspace groups tools for a kind of work; explain that before asking someone to choose Design.
 - Give each instruction one observable action. Selecting Rectangle, placing its first corner, placing the opposite corner and ending the tool are separate actions. Use the exact visible tool or field name. Include the expected result when it helps the learner tell that the action worked.

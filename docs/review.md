@@ -1,5 +1,7 @@
 # Review a tutorial
 
+Start with [When a learner gets stuck](failure-cases.md). For each action try at least two mistakes, follow only the cues the learner sees, then check the next action and the part. Flag any case where you needed CAD knowledge, a restart or a guess to proceed. Record the step number and a timestamp for each failure and retry. Repeat each modeling exercise from its checkpoint and compare the default selections.
+
 Use this checklist when an AI agent hands you a tutorial to review (step 3 of [how a tutorial gets made](../README.md#how-a-tutorial-gets-made)). You don't need to read the rest of the toolkit. Play the tutorial in MITCAD from the start, then send the agent a list of what to change: the step, what you saw and what you expected.
 
 Agents: go through this list yourself before you hand a tutorial over, and put the answers in your review notes.

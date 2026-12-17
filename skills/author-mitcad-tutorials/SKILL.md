@@ -5,7 +5,9 @@ description: Author and test a shareable MITCAD course using the shared offline 
 
 # Author MITCAD tutorials
 
-Find the `MitCAD-tutorial-tools` checkout in the workspace, the `MITCAD_TUTORIAL_TOOLS` environment variable, or two directories above this skill’s resolved folder. Read `docs/style.md`. Identify what the learner wants to build, their starting document and the result they should be able to verify.
+Find the `MitCAD-tutorial-tools` checkout in the workspace, the `MITCAD_TUTORIAL_TOOLS` environment variable, or two directories above this skill's resolved folder. Read `docs/style.md` and [the failure cases](../../docs/failure-cases.md) before drafting. Identify what the learner wants to build, their starting document and the result they should be able to verify.
+
+For every action, plan at least two ways to get it wrong and how a beginner can return. Include loss of focus, cancellation between clicks, repeated actions, wrong picks and false confirmations wherever they apply. Test the assembled step objects with `bin/check-recovery.mjs`. In MITCAD, record each failure through a successful retry and the next step. Compare a model built from scratch with the supplied checkpoints. Add new reproductions and their fixes to `docs/failure-cases.md` and cover the rule in tests.
 
 ## Packaged course
 

@@ -103,6 +103,8 @@ h1, h2 { margin: 0 0 .85rem; line-height: 1.16; letter-spacing: -.025em; }
 h1 { font-size: 1.25rem; }
 h2 { font-size: 1.1rem; }
 #welcome h2 { font-size: 1.15rem; margin-top: 1.4rem; }
+#find-start { margin-bottom: .7rem; }
+#status:not(:empty) { padding: .55rem .75rem; background: var(--surface); border-inline-start: 3px solid var(--blue); }
 p { margin: 0 0 1rem; }
 .lesson-panel > p { color: var(--copy); }
 .lead, .review-explanation { font-size: 1rem; line-height: 1.4; }

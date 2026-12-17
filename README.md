@@ -2,6 +2,8 @@
 
 > **Work in progress.** The standards and APIs here are still changing.
 
+Before writing or reviewing a lesson, read [When a learner gets stuck](docs/failure-cases.md). It gives reproduction steps, recovery patterns and checks from Meet MITCAD. Run the [recovery checker](bin/check-recovery.mjs) against the assembled lesson and try the mistakes in MITCAD.
+
 This repository sets the standard for how MITCAD tutorials are written. AI agents use it as their reference when they write tutorials; people use it to request tutorials and review them.
 
 It contains the rules (writing style, how a step must be verified, how mistakes are handled), the shared runtime every tutorial uses, and the tools that build and check a course. Following it gives every MITCAD tutorial the same look, voice and quality bar, whoever asks for it and whichever agent writes it.
